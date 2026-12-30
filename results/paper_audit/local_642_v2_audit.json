@@ -1,0 +1,2152 @@
+{
+  "runs": [
+    {
+      "run_name": "dev57_qwen4_high_decoupled_dep_v2",
+      "run_dir": "trajectories/qwen4-35b-a3b/dev57_qwen4_high_decoupled_dep_v2",
+      "config": {
+        "model": "Qwen4-35B-A3B",
+        "thinking_mode": "high",
+        "max_steps": 20,
+        "retriever_mode": "decoupled_dep",
+        "anchor_type": "blend",
+        "hybrid_zs_k": 16,
+        "hybrid_zs_source": "card_raw_mix",
+        "hybrid_zs_app_cap": 8,
+        "hybrid_zs_skip_seen": true,
+        "top8_zs_reserve_k": 0
+      },
+      "n_episodes": 57,
+      "n_scenarios": 19,
+      "tgc_ok": 52,
+      "tgc": 0.9122807017543859,
+      "sgc_ok": 15,
+      "sgc": 0.7894736842105263,
+      "unit_pass_ok": 278,
+      "unit_pass_tot": 291,
+      "unit_pass": 0.9553264604810997,
+      "cur_cov": 0.10776599384194321,
+      "reuse_vis": 0.8446801231611358,
+      "vis_cov": 0.952446117003079,
+      "true_miss": 0.047553882996920975,
+      "biz_call_tot": 2923,
+      "seen_app_vis": 0.95434260212839,
+      "seen_app_vis_counts": [
+        2780,
+        2913
+      ],
+      "unseen_app_vis": 0.4,
+      "unseen_app_vis_counts": [
+        4,
+        10
+      ],
+      "explore4_repeat": 0.1012720156555773,
+      "total_steps_logged": 511,
+      "zs_check_steps": 511,
+      "zs_in_top8_steps": 0,
+      "avg_steps": 8.964912280701755,
+      "avg_tokens": 60672.61403508772,
+      "avg_latency": 78.84793859649123,
+      "gt20_ok": 0,
+      "gt20_tot": 0,
+      "termination_reasons": {
+        "task_completed": 56,
+        "llm_error": 1
+      },
+      "error_by_type": {},
+      "app_vis": {
+        "amazon": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "gmail": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "todoist": {
+          "vis": 4,
+          "total": 5,
+          "rate": 0.8,
+          "seen": false
+        },
+        "splitwise": {
+          "vis": 0,
+          "total": 5,
+          "rate": 0.0,
+          "seen": false
+        },
+        "spotify": {
+          "vis": 1585,
+          "total": 1618,
+          "rate": 0.9796044499381953,
+          "seen": true
+        },
+        "venmo": {
+          "vis": 374,
+          "total": 394,
+          "rate": 0.949238578680203,
+          "seen": true
+        },
+        "api_docs": {
+          "vis": 2,
+          "total": 2,
+          "rate": 1.0,
+          "seen": true
+        },
+        "simple_note": {
+          "vis": 125,
+          "total": 129,
+          "rate": 0.9689922480620154,
+          "seen": true
+        },
+        "file_system": {
+          "vis": 662,
+          "total": 679,
+          "rate": 0.9749631811487481,
+          "seen": true
+        },
+        "phone": {
+          "vis": 32,
+          "total": 91,
+          "rate": 0.3516483516483517,
+          "seen": true
+        }
+      },
+      "role_transitions": {
+        "Auth": {
+          "Auth": 0.2844,
+          "Search_List": 0.4587,
+          "Get_Detail": 0.1376,
+          "Mutate": 0.1193
+        },
+        "Search_List": {
+          "Auth": 0.035,
+          "Search_List": 0.785,
+          "Get_Detail": 0.105,
+          "Mutate": 0.075
+        },
+        "Get_Detail": {
+          "Auth": 0.0039,
+          "Search_List": 0.0224,
+          "Get_Detail": 0.864,
+          "Mutate": 0.1097
+        },
+        "Mutate": {
+          "Auth": 0.0019,
+          "Search_List": 0.0179,
+          "Get_Detail": 0.1392,
+          "Mutate": 0.841
+        }
+      },
+      "failure_tag_counts": {
+        "retrieval_miss": 3,
+        "logic_or_answer_format": 1,
+        "llm_error": 1
+      },
+      "failure_cases": [
+        {
+          "task_id": "0d8a4ee_1",
+          "scenario_id": "0d8a4ee",
+          "tag": "retrieval_miss",
+          "unit_pass": "4/5",
+          "steps": 10,
+          "reason": "task_completed",
+          "miss_rate": 0.412,
+          "missed_tools": [
+            "phone.login",
+            "phone.search_contacts",
+            "phone.show_contact_relationships"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "37a8675_1",
+          "scenario_id": "37a8675",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/6",
+          "steps": 16,
+          "reason": "task_completed",
+          "miss_rate": 0.217,
+          "missed_tools": [
+            "phone.get_current_date_and_time",
+            "phone.login",
+            "phone.search_contacts",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "37a8675_2",
+          "scenario_id": "37a8675",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/6",
+          "steps": 17,
+          "reason": "task_completed",
+          "miss_rate": 0.28,
+          "missed_tools": [
+            "phone.get_current_date_and_time",
+            "phone.login",
+            "phone.search_contacts",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "3ab5b8b_1",
+          "scenario_id": "3ab5b8b",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "3/6",
+          "steps": 9,
+          "reason": "task_completed",
+          "miss_rate": 0.016,
+          "missed_tools": [
+            "spotify.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "4fab96f_2",
+          "scenario_id": "4fab96f",
+          "tag": "llm_error",
+          "unit_pass": "1/8",
+          "steps": 19,
+          "reason": "llm_error",
+          "miss_rate": 0.333,
+          "missed_tools": [
+            "file_system.login",
+            "file_system.show_directory",
+            "phone.login",
+            "simple_note.login",
+            "todoist.login",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        }
+      ]
+    },
+    {
+      "run_name": "test_normal_qwen4_high_decoupled_dep_v2",
+      "run_dir": "trajectories/qwen4-35b-a3b/test_normal_qwen4_high_decoupled_dep_v2",
+      "config": {
+        "model": "Qwen4-35B-A3B",
+        "thinking_mode": "high",
+        "max_steps": 20,
+        "retriever_mode": "decoupled_dep",
+        "anchor_type": "blend",
+        "hybrid_zs_k": 16,
+        "hybrid_zs_source": "card_raw_mix",
+        "hybrid_zs_app_cap": 8,
+        "hybrid_zs_skip_seen": true,
+        "top8_zs_reserve_k": 0
+      },
+      "n_episodes": 168,
+      "n_scenarios": 56,
+      "tgc_ok": 143,
+      "tgc": 0.8511904761904762,
+      "sgc_ok": 43,
+      "sgc": 0.7678571428571429,
+      "unit_pass_ok": 999,
+      "unit_pass_tot": 1077,
+      "unit_pass": 0.9275766016713092,
+      "cur_cov": 0.13059135708870356,
+      "reuse_vis": 0.771986353297953,
+      "vis_cov": 0.9025777103866566,
+      "true_miss": 0.09742228961334344,
+      "biz_call_tot": 5276,
+      "seen_app_vis": 0.900990099009901,
+      "seen_app_vis_counts": [
+        4095,
+        4545
+      ],
+      "unseen_app_vis": 0.9263888888888889,
+      "unseen_app_vis_counts": [
+        667,
+        720
+      ],
+      "explore4_repeat": 0.10256410256410256,
+      "total_steps_logged": 1755,
+      "zs_check_steps": 1755,
+      "zs_in_top8_steps": 0,
+      "avg_steps": 10.446428571428571,
+      "avg_tokens": 79638.96428571429,
+      "avg_latency": 113.94861309523819,
+      "gt20_ok": 0,
+      "gt20_tot": 0,
+      "termination_reasons": {
+        "task_completed": 166,
+        "max_steps": 2
+      },
+      "error_by_type": {
+        "param_or_other": 19
+      },
+      "app_vis": {
+        "amazon": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "gmail": {
+          "vis": 0,
+          "total": 4,
+          "rate": 0.0,
+          "seen": false
+        },
+        "todoist": {
+          "vis": 348,
+          "total": 359,
+          "rate": 0.9693593314763231,
+          "seen": false
+        },
+        "splitwise": {
+          "vis": 319,
+          "total": 357,
+          "rate": 0.8935574229691877,
+          "seen": false
+        },
+        "spotify": {
+          "vis": 1748,
+          "total": 1846,
+          "rate": 0.9469122426868906,
+          "seen": true
+        },
+        "venmo": {
+          "vis": 1257,
+          "total": 1328,
+          "rate": 0.9465361445783133,
+          "seen": true
+        },
+        "api_docs": {
+          "vis": 15,
+          "total": 18,
+          "rate": 0.8333333333333334,
+          "seen": true
+        },
+        "simple_note": {
+          "vis": 523,
+          "total": 596,
+          "rate": 0.87751677852349,
+          "seen": true
+        },
+        "file_system": {
+          "vis": 341,
+          "total": 381,
+          "rate": 0.89501312335958,
+          "seen": true
+        },
+        "phone": {
+          "vis": 211,
+          "total": 376,
+          "rate": 0.5611702127659575,
+          "seen": true
+        },
+        "admin": {
+          "vis": 0,
+          "total": 11,
+          "rate": 0.0,
+          "seen": false
+        }
+      },
+      "role_transitions": {
+        "Auth": {
+          "Auth": 0.3902,
+          "Search_List": 0.3659,
+          "Get_Detail": 0.1436,
+          "Mutate": 0.1003
+        },
+        "Search_List": {
+          "Auth": 0.0223,
+          "Search_List": 0.7947,
+          "Get_Detail": 0.1055,
+          "Mutate": 0.0775
+        },
+        "Get_Detail": {
+          "Auth": 0.0121,
+          "Search_List": 0.0582,
+          "Get_Detail": 0.7685,
+          "Mutate": 0.1612
+        },
+        "Mutate": {
+          "Auth": 0.0053,
+          "Search_List": 0.0293,
+          "Get_Detail": 0.1509,
+          "Mutate": 0.8145
+        }
+      },
+      "failure_tag_counts": {
+        "logic_or_answer_format": 5,
+        "off_by_one_assertion": 2,
+        "retrieval_miss": 16,
+        "max_steps": 2
+      },
+      "failure_cases": [
+        {
+          "task_id": "0de03ea_3",
+          "scenario_id": "0de03ea",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "3/5",
+          "steps": 12,
+          "reason": "task_completed",
+          "miss_rate": 0.013,
+          "missed_tools": [
+            "spotify.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "2c544f9_3",
+          "scenario_id": "2c544f9",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "5/6",
+          "steps": 19,
+          "reason": "task_completed",
+          "miss_rate": 0.086,
+          "missed_tools": [
+            "admin.credit_to_card",
+            "venmo.show_payment_cards"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "32616b5_1",
+          "scenario_id": "32616b5",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/10",
+          "steps": 14,
+          "reason": "task_completed",
+          "miss_rate": 0.143,
+          "missed_tools": [
+            "simple_note.login",
+            "simple_note.search_notes",
+            "simple_note.show_note",
+            "splitwise.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "32616b5_2",
+          "scenario_id": "32616b5",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/10",
+          "steps": 19,
+          "reason": "task_completed",
+          "miss_rate": 0.221,
+          "missed_tools": [
+            "simple_note.login",
+            "simple_note.search_notes",
+            "simple_note.show_note",
+            "splitwise.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "32616b5_3",
+          "scenario_id": "32616b5",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/10",
+          "steps": 18,
+          "reason": "task_completed",
+          "miss_rate": 0.206,
+          "missed_tools": [
+            "simple_note.login",
+            "simple_note.search_notes",
+            "simple_note.show_note",
+            "splitwise.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "3aa1a22_1",
+          "scenario_id": "3aa1a22",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "5/7",
+          "steps": 18,
+          "reason": "task_completed",
+          "miss_rate": 0.091,
+          "missed_tools": [
+            "phone.login",
+            "splitwise.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "3d9a636_1",
+          "scenario_id": "3d9a636",
+          "tag": "retrieval_miss",
+          "unit_pass": "2/5",
+          "steps": 11,
+          "reason": "task_completed",
+          "miss_rate": 0.312,
+          "missed_tools": [
+            "phone.login",
+            "phone.search_contacts",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "652485c_2",
+          "scenario_id": "652485c",
+          "tag": "retrieval_miss",
+          "unit_pass": "10/11",
+          "steps": 15,
+          "reason": "task_completed",
+          "miss_rate": 0.059,
+          "missed_tools": [
+            "phone.login",
+            "phone.search_contacts",
+            "phone.send_text_message",
+            "phone.show_text_message_window",
+            "spotify.login",
+            "spotify.show_album_library"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "652485c_3",
+          "scenario_id": "652485c",
+          "tag": "retrieval_miss",
+          "unit_pass": "10/11",
+          "steps": 12,
+          "reason": "task_completed",
+          "miss_rate": 0.069,
+          "missed_tools": [
+            "phone.login",
+            "phone.search_contacts",
+            "phone.send_text_message",
+            "phone.show_contact_relationships",
+            "spotify.login",
+            "spotify.show_album_library"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "6b6ca61_1",
+          "scenario_id": "6b6ca61",
+          "tag": "retrieval_miss",
+          "unit_pass": "13/19",
+          "steps": 17,
+          "reason": "task_completed",
+          "miss_rate": 0.182,
+          "missed_tools": [
+            "file_system.login",
+            "file_system.show_directory",
+            "file_system.show_file",
+            "venmo.login",
+            "venmo.show_payment_cards"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "6b6ca61_2",
+          "scenario_id": "6b6ca61",
+          "tag": "retrieval_miss",
+          "unit_pass": "13/19",
+          "steps": 18,
+          "reason": "task_completed",
+          "miss_rate": 0.121,
+          "missed_tools": [
+            "file_system.login",
+            "file_system.show_directory",
+            "file_system.show_file",
+            "splitwise.login",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "6b6ca61_3",
+          "scenario_id": "6b6ca61",
+          "tag": "retrieval_miss",
+          "unit_pass": "13/19",
+          "steps": 19,
+          "reason": "task_completed",
+          "miss_rate": 0.119,
+          "missed_tools": [
+            "file_system.login",
+            "file_system.show_directory",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "9016950_1",
+          "scenario_id": "9016950",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/7",
+          "steps": 19,
+          "reason": "task_completed",
+          "miss_rate": 0.276,
+          "missed_tools": [
+            "phone.login",
+            "phone.search_contacts",
+            "phone.show_account"
+          ],
+          "auth_err": 0,
+          "param_err": 3
+        },
+        {
+          "task_id": "9016950_2",
+          "scenario_id": "9016950",
+          "tag": "max_steps",
+          "unit_pass": "4/7",
+          "steps": 20,
+          "reason": "max_steps",
+          "miss_rate": 0.129,
+          "missed_tools": [
+            "api_docs.show_api_doc",
+            "splitwise.login",
+            "splitwise.show_account",
+            "splitwise.show_groups"
+          ],
+          "auth_err": 0,
+          "param_err": 9
+        },
+        {
+          "task_id": "9016950_3",
+          "scenario_id": "9016950",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/7",
+          "steps": 19,
+          "reason": "task_completed",
+          "miss_rate": 0.227,
+          "missed_tools": [
+            "phone.login",
+            "phone.search_contacts",
+            "phone.show_contact_relationships"
+          ],
+          "auth_err": 0,
+          "param_err": 4
+        },
+        {
+          "task_id": "986aa4e_2",
+          "scenario_id": "986aa4e",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/10",
+          "steps": 16,
+          "reason": "task_completed",
+          "miss_rate": 0.308,
+          "missed_tools": [
+            "spotify.login",
+            "spotify.search_songs",
+            "todoist.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "986aa4e_3",
+          "scenario_id": "986aa4e",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/10",
+          "steps": 20,
+          "reason": "task_completed",
+          "miss_rate": 0.188,
+          "missed_tools": [
+            "gmail.login",
+            "gmail.show_inbox_threads",
+            "simple_note.login",
+            "spotify.login",
+            "spotify.search_songs",
+            "todoist.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "a30375d_2",
+          "scenario_id": "a30375d",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "2/3",
+          "steps": 4,
+          "reason": "task_completed",
+          "miss_rate": 0.0,
+          "missed_tools": [],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "bde252e_1",
+          "scenario_id": "bde252e",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "6/9",
+          "steps": 17,
+          "reason": "task_completed",
+          "miss_rate": 0.033,
+          "missed_tools": [
+            "simple_note.login",
+            "todoist.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "bde252e_2",
+          "scenario_id": "bde252e",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "6/9",
+          "steps": 18,
+          "reason": "task_completed",
+          "miss_rate": 0.034,
+          "missed_tools": [
+            "simple_note.login",
+            "todoist.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "bde252e_3",
+          "scenario_id": "bde252e",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "6/9",
+          "steps": 18,
+          "reason": "task_completed",
+          "miss_rate": 0.05,
+          "missed_tools": [
+            "simple_note.login",
+            "todoist.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "d18139b_1",
+          "scenario_id": "d18139b",
+          "tag": "retrieval_miss",
+          "unit_pass": "6/7",
+          "steps": 15,
+          "reason": "task_completed",
+          "miss_rate": 0.111,
+          "missed_tools": [
+            "splitwise.login",
+            "splitwise.show_groups",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "f861c32_1",
+          "scenario_id": "f861c32",
+          "tag": "max_steps",
+          "unit_pass": "4/8",
+          "steps": 20,
+          "reason": "max_steps",
+          "miss_rate": 0.318,
+          "missed_tools": [
+            "phone.login",
+            "phone.search_contacts",
+            "simple_note.login",
+            "splitwise.login",
+            "splitwise.show_group",
+            "splitwise.show_groups"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "f861c32_2",
+          "scenario_id": "f861c32",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/8",
+          "steps": 20,
+          "reason": "task_completed",
+          "miss_rate": 0.214,
+          "missed_tools": [
+            "phone.login",
+            "phone.search_contacts",
+            "phone.show_contact_relationships",
+            "simple_note.login",
+            "simple_note.search_notes"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "f861c32_3",
+          "scenario_id": "f861c32",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/8",
+          "steps": 20,
+          "reason": "task_completed",
+          "miss_rate": 0.113,
+          "missed_tools": [
+            "admin.credit_to_card",
+            "admin.debit_from_card",
+            "file_system.show_profile",
+            "venmo.login",
+            "venmo.show_payment_cards"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        }
+      ]
+    },
+    {
+      "run_name": "tc417_qwen4_high_decoupled_dep_v2",
+      "run_dir": "trajectories/qwen4-35b-a3b/tc417_qwen4_high_decoupled_dep_v2",
+      "config": {
+        "model": "Qwen4-35B-A3B",
+        "thinking_mode": "high",
+        "max_steps": 40,
+        "retriever_mode": "decoupled_dep",
+        "anchor_type": "blend",
+        "hybrid_zs_k": 16,
+        "hybrid_zs_source": "card_raw_mix",
+        "hybrid_zs_app_cap": 8,
+        "hybrid_zs_skip_seen": true,
+        "top8_zs_reserve_k": 0
+      },
+      "n_episodes": 417,
+      "n_scenarios": 139,
+      "tgc_ok": 345,
+      "tgc": 0.8273381294964028,
+      "sgc_ok": 100,
+      "sgc": 0.7194244604316546,
+      "unit_pass_ok": 3175,
+      "unit_pass_tot": 3348,
+      "unit_pass": 0.9483273596176822,
+      "cur_cov": 0.17058227848101265,
+      "reuse_vis": 0.7247088607594937,
+      "vis_cov": 0.8952911392405063,
+      "true_miss": 0.10470886075949368,
+      "biz_call_tot": 19750,
+      "seen_app_vis": 0.805253851982824,
+      "seen_app_vis_counts": [
+        3188,
+        3959
+      ],
+      "unseen_app_vis": 0.9178646064213792,
+      "unseen_app_vis_counts": [
+        14494,
+        15791
+      ],
+      "explore4_repeat": 0.15191067777952508,
+      "total_steps_logged": 6359,
+      "zs_check_steps": 6359,
+      "zs_in_top8_steps": 0,
+      "avg_steps": 15.249400479616307,
+      "avg_tokens": 178940.86810551558,
+      "avg_latency": 119.5821961630695,
+      "gt20_ok": 44,
+      "gt20_tot": 75,
+      "termination_reasons": {
+        "task_completed": 416,
+        "max_steps": 1
+      },
+      "error_by_type": {
+        "param_or_other": 147
+      },
+      "app_vis": {
+        "amazon": {
+          "vis": 5437,
+          "total": 5961,
+          "rate": 0.9120952860258346,
+          "seen": false
+        },
+        "gmail": {
+          "vis": 8801,
+          "total": 9458,
+          "rate": 0.930534996828082,
+          "seen": false
+        },
+        "todoist": {
+          "vis": 146,
+          "total": 179,
+          "rate": 0.8156424581005587,
+          "seen": false
+        },
+        "splitwise": {
+          "vis": 110,
+          "total": 193,
+          "rate": 0.5699481865284974,
+          "seen": false
+        },
+        "spotify": {
+          "vis": 839,
+          "total": 881,
+          "rate": 0.9523269012485811,
+          "seen": true
+        },
+        "venmo": {
+          "vis": 649,
+          "total": 743,
+          "rate": 0.873485868102288,
+          "seen": true
+        },
+        "api_docs": {
+          "vis": 325,
+          "total": 378,
+          "rate": 0.8597883597883598,
+          "seen": true
+        },
+        "simple_note": {
+          "vis": 305,
+          "total": 378,
+          "rate": 0.8068783068783069,
+          "seen": true
+        },
+        "file_system": {
+          "vis": 534,
+          "total": 674,
+          "rate": 0.7922848664688428,
+          "seen": true
+        },
+        "phone": {
+          "vis": 536,
+          "total": 905,
+          "rate": 0.5922651933701657,
+          "seen": true
+        }
+      },
+      "role_transitions": {
+        "Auth": {
+          "Auth": 0.4259,
+          "Search_List": 0.391,
+          "Get_Detail": 0.1294,
+          "Mutate": 0.0538
+        },
+        "Search_List": {
+          "Auth": 0.0302,
+          "Search_List": 0.7802,
+          "Get_Detail": 0.1195,
+          "Mutate": 0.0701
+        },
+        "Get_Detail": {
+          "Auth": 0.0202,
+          "Search_List": 0.0593,
+          "Get_Detail": 0.8413,
+          "Mutate": 0.0792
+        },
+        "Mutate": {
+          "Auth": 0.0134,
+          "Search_List": 0.0552,
+          "Get_Detail": 0.1837,
+          "Mutate": 0.7477
+        }
+      },
+      "failure_tag_counts": {
+        "logic_or_answer_format": 15,
+        "retrieval_miss": 41,
+        "off_by_one_assertion": 11,
+        "max_steps": 1,
+        "param_or_code_error": 4
+      },
+      "failure_cases": [
+        {
+          "task_id": "07bb666_2",
+          "scenario_id": "07bb666",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "2/6",
+          "steps": 6,
+          "reason": "task_completed",
+          "miss_rate": 0.062,
+          "missed_tools": [
+            "amazon.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "07bb666_3",
+          "scenario_id": "07bb666",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "2/6",
+          "steps": 5,
+          "reason": "task_completed",
+          "miss_rate": 0.083,
+          "missed_tools": [
+            "amazon.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "0de03ad_1",
+          "scenario_id": "0de03ad",
+          "tag": "retrieval_miss",
+          "unit_pass": "6/7",
+          "steps": 31,
+          "reason": "task_completed",
+          "miss_rate": 0.059,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.login",
+            "phone.login",
+            "simple_note.login",
+            "simple_note.show_note",
+            "todoist.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "0de03ad_2",
+          "scenario_id": "0de03ad",
+          "tag": "retrieval_miss",
+          "unit_pass": "6/7",
+          "steps": 17,
+          "reason": "task_completed",
+          "miss_rate": 0.016,
+          "missed_tools": [
+            "gmail.login",
+            "phone.login",
+            "phone.show_contact_relationships"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "18670a5_2",
+          "scenario_id": "18670a5",
+          "tag": "retrieval_miss",
+          "unit_pass": "9/10",
+          "steps": 18,
+          "reason": "task_completed",
+          "miss_rate": 0.053,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.login",
+            "simple_note.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "1a79e37_1",
+          "scenario_id": "1a79e37",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/9",
+          "steps": 15,
+          "reason": "task_completed",
+          "miss_rate": 0.231,
+          "missed_tools": [
+            "amazon.show_payment_cards",
+            "gmail.login",
+            "gmail.show_inbox_threads"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "1a79e37_2",
+          "scenario_id": "1a79e37",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/9",
+          "steps": 15,
+          "reason": "task_completed",
+          "miss_rate": 0.261,
+          "missed_tools": [
+            "amazon.search_products",
+            "amazon.show_payment_cards",
+            "gmail.login",
+            "gmail.show_inbox_threads"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "1a79e37_3",
+          "scenario_id": "1a79e37",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/9",
+          "steps": 17,
+          "reason": "task_completed",
+          "miss_rate": 0.286,
+          "missed_tools": [
+            "amazon.search_products",
+            "amazon.show_payment_cards",
+            "gmail.login",
+            "gmail.show_inbox_threads"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "20c1328_2",
+          "scenario_id": "20c1328",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/9",
+          "steps": 27,
+          "reason": "task_completed",
+          "miss_rate": 0.123,
+          "missed_tools": [
+            "amazon.login",
+            "gmail.login",
+            "phone.login",
+            "phone.show_contact_relationships",
+            "simple_note.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "245cb43_2",
+          "scenario_id": "245cb43",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "7/8",
+          "steps": 12,
+          "reason": "task_completed",
+          "miss_rate": 0.037,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_payment_cards"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "245cb43_3",
+          "scenario_id": "245cb43",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "7/8",
+          "steps": 11,
+          "reason": "task_completed",
+          "miss_rate": 0.111,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_payment_cards"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "258796c_2",
+          "scenario_id": "258796c",
+          "tag": "retrieval_miss",
+          "unit_pass": "1/2",
+          "steps": 8,
+          "reason": "task_completed",
+          "miss_rate": 0.333,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.search_products"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "258796c_3",
+          "scenario_id": "258796c",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "1/2",
+          "steps": 8,
+          "reason": "task_completed",
+          "miss_rate": 0.0,
+          "missed_tools": [],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "30e8586_3",
+          "scenario_id": "30e8586",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/10",
+          "steps": 37,
+          "reason": "task_completed",
+          "miss_rate": 0.083,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_payment_cards",
+            "gmail.login",
+            "phone.login",
+            "venmo.login",
+            "venmo.show_profile"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "321ec38_1",
+          "scenario_id": "321ec38",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "7/8",
+          "steps": 9,
+          "reason": "task_completed",
+          "miss_rate": 0.125,
+          "missed_tools": [
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "321ec38_2",
+          "scenario_id": "321ec38",
+          "tag": "retrieval_miss",
+          "unit_pass": "7/8",
+          "steps": 9,
+          "reason": "task_completed",
+          "miss_rate": 0.333,
+          "missed_tools": [
+            "gmail.login",
+            "gmail.show_inbox_threads"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "321ec38_3",
+          "scenario_id": "321ec38",
+          "tag": "retrieval_miss",
+          "unit_pass": "7/8",
+          "steps": 9,
+          "reason": "task_completed",
+          "miss_rate": 0.25,
+          "missed_tools": [
+            "gmail.login",
+            "gmail.show_inbox_threads",
+            "phone.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "476b213_2",
+          "scenario_id": "476b213",
+          "tag": "retrieval_miss",
+          "unit_pass": "1/2",
+          "steps": 10,
+          "reason": "task_completed",
+          "miss_rate": 0.167,
+          "missed_tools": [
+            "amazon.login",
+            "file_system.login",
+            "spotify.login",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 1
+        },
+        {
+          "task_id": "476b213_3",
+          "scenario_id": "476b213",
+          "tag": "retrieval_miss",
+          "unit_pass": "1/2",
+          "steps": 22,
+          "reason": "task_completed",
+          "miss_rate": 0.158,
+          "missed_tools": [
+            "amazon.login",
+            "file_system.login",
+            "gmail.download_attachment",
+            "gmail.login",
+            "simple_note.login",
+            "spotify.login"
+          ],
+          "auth_err": 0,
+          "param_err": 1
+        },
+        {
+          "task_id": "4815c06_2",
+          "scenario_id": "4815c06",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/9",
+          "steps": 22,
+          "reason": "task_completed",
+          "miss_rate": 0.138,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.search_products",
+            "amazon.show_addresses"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "59bcfc8_1",
+          "scenario_id": "59bcfc8",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "9/10",
+          "steps": 24,
+          "reason": "task_completed",
+          "miss_rate": 0.103,
+          "missed_tools": [
+            "phone.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "59bcfc8_3",
+          "scenario_id": "59bcfc8",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "9/10",
+          "steps": 25,
+          "reason": "task_completed",
+          "miss_rate": 0.071,
+          "missed_tools": [
+            "phone.login"
+          ],
+          "auth_err": 0,
+          "param_err": 1
+        },
+        {
+          "task_id": "6474048_1",
+          "scenario_id": "6474048",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "6/8",
+          "steps": 15,
+          "reason": "task_completed",
+          "miss_rate": 0.115,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_payment_cards"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "6474048_3",
+          "scenario_id": "6474048",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "7/8",
+          "steps": 15,
+          "reason": "task_completed",
+          "miss_rate": 0.071,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_payment_cards"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "690d51b_3",
+          "scenario_id": "690d51b",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "7/8",
+          "steps": 13,
+          "reason": "task_completed",
+          "miss_rate": 0.059,
+          "missed_tools": [
+            "amazon.login"
+          ],
+          "auth_err": 0,
+          "param_err": 1
+        },
+        {
+          "task_id": "7238049_1",
+          "scenario_id": "7238049",
+          "tag": "retrieval_miss",
+          "unit_pass": "1/8",
+          "steps": 38,
+          "reason": "task_completed",
+          "miss_rate": 0.159,
+          "missed_tools": [
+            "api_docs.show_api_descriptions",
+            "api_docs.show_api_doc",
+            "api_docs.show_app_descriptions",
+            "gmail.login",
+            "gmail.show_inbox_threads",
+            "phone.login",
+            "simple_note.login",
+            "splitwise.login"
+          ],
+          "auth_err": 0,
+          "param_err": 15
+        },
+        {
+          "task_id": "7238049_2",
+          "scenario_id": "7238049",
+          "tag": "retrieval_miss",
+          "unit_pass": "7/8",
+          "steps": 39,
+          "reason": "task_completed",
+          "miss_rate": 0.439,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_payment_cards",
+            "file_system.login",
+            "file_system.show_directory",
+            "file_system.show_file",
+            "gmail.login",
+            "gmail.show_account",
+            "gmail.show_inbox_threads"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "7238049_3",
+          "scenario_id": "7238049",
+          "tag": "max_steps",
+          "unit_pass": "6/8",
+          "steps": 40,
+          "reason": "max_steps",
+          "miss_rate": 0.095,
+          "missed_tools": [
+            "api_docs.search_api_docs",
+            "api_docs.show_api_doc",
+            "gmail.login",
+            "gmail.show_inbox_threads"
+          ],
+          "auth_err": 0,
+          "param_err": 15
+        },
+        {
+          "task_id": "7b97e6d_1",
+          "scenario_id": "7b97e6d",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "6/8",
+          "steps": 13,
+          "reason": "task_completed",
+          "miss_rate": 0.044,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_payment_cards"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "7b97e6d_2",
+          "scenario_id": "7b97e6d",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "6/8",
+          "steps": 15,
+          "reason": "task_completed",
+          "miss_rate": 0.02,
+          "missed_tools": [
+            "amazon.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "7b97e6d_3",
+          "scenario_id": "7b97e6d",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "7/8",
+          "steps": 11,
+          "reason": "task_completed",
+          "miss_rate": 0.087,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_payment_cards"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "7bdaf23_3",
+          "scenario_id": "7bdaf23",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "5/8",
+          "steps": 15,
+          "reason": "task_completed",
+          "miss_rate": 0.208,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "80acbaf_1",
+          "scenario_id": "80acbaf",
+          "tag": "retrieval_miss",
+          "unit_pass": "1/9",
+          "steps": 38,
+          "reason": "task_completed",
+          "miss_rate": 0.039,
+          "missed_tools": [
+            "file_system.login",
+            "file_system.show_directory",
+            "spotify.send_verification_code"
+          ],
+          "auth_err": 0,
+          "param_err": 28
+        },
+        {
+          "task_id": "80acbaf_3",
+          "scenario_id": "80acbaf",
+          "tag": "param_or_code_error",
+          "unit_pass": "1/9",
+          "steps": 38,
+          "reason": "task_completed",
+          "miss_rate": 0.047,
+          "missed_tools": [
+            "file_system.login",
+            "file_system.show_directory"
+          ],
+          "auth_err": 0,
+          "param_err": 19
+        },
+        {
+          "task_id": "8d42650_1",
+          "scenario_id": "8d42650",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/10",
+          "steps": 21,
+          "reason": "task_completed",
+          "miss_rate": 0.179,
+          "missed_tools": [
+            "api_docs.show_api_doc",
+            "file_system.login",
+            "gmail.download_attachment",
+            "gmail.login",
+            "gmail.show_inbox_threads",
+            "splitwise.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "8d42650_2",
+          "scenario_id": "8d42650",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/10",
+          "steps": 27,
+          "reason": "task_completed",
+          "miss_rate": 0.379,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.download_attachment",
+            "gmail.login",
+            "gmail.show_inbox_threads",
+            "splitwise.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "8d42650_3",
+          "scenario_id": "8d42650",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/10",
+          "steps": 25,
+          "reason": "task_completed",
+          "miss_rate": 0.521,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.download_attachment",
+            "gmail.login",
+            "gmail.show_email",
+            "gmail.show_inbox_threads",
+            "splitwise.login",
+            "splitwise.show_groups"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "92fe421_1",
+          "scenario_id": "92fe421",
+          "tag": "retrieval_miss",
+          "unit_pass": "4/5",
+          "steps": 19,
+          "reason": "task_completed",
+          "miss_rate": 0.114,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_prime_subscriptions",
+            "gmail.login",
+            "simple_note.login",
+            "splitwise.login",
+            "splitwise.show_groups",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "92fe421_2",
+          "scenario_id": "92fe421",
+          "tag": "retrieval_miss",
+          "unit_pass": "4/5",
+          "steps": 21,
+          "reason": "task_completed",
+          "miss_rate": 0.344,
+          "missed_tools": [
+            "splitwise.login",
+            "splitwise.show_groups",
+            "spotify.download_premium_subscription_receipt",
+            "spotify.login",
+            "spotify.show_account",
+            "spotify.show_payment_cards",
+            "spotify.show_premium_plans",
+            "spotify.show_premium_subscriptions"
+          ],
+          "auth_err": 0,
+          "param_err": 1
+        },
+        {
+          "task_id": "92fe421_3",
+          "scenario_id": "92fe421",
+          "tag": "retrieval_miss",
+          "unit_pass": "4/5",
+          "steps": 31,
+          "reason": "task_completed",
+          "miss_rate": 0.369,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_prime_subscriptions",
+            "gmail.login",
+            "phone.login",
+            "simple_note.login",
+            "splitwise.login",
+            "splitwise.show_group_expenses",
+            "splitwise.show_groups"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "988af8e_1",
+          "scenario_id": "988af8e",
+          "tag": "retrieval_miss",
+          "unit_pass": "20/24",
+          "steps": 40,
+          "reason": "task_completed",
+          "miss_rate": 0.419,
+          "missed_tools": [
+            "amazon.add_product_to_cart",
+            "amazon.clear_cart",
+            "amazon.download_order_receipt",
+            "amazon.login",
+            "amazon.place_order",
+            "amazon.search_products",
+            "amazon.show_account",
+            "amazon.show_addresses"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "988af8e_2",
+          "scenario_id": "988af8e",
+          "tag": "retrieval_miss",
+          "unit_pass": "20/24",
+          "steps": 38,
+          "reason": "task_completed",
+          "miss_rate": 0.58,
+          "missed_tools": [
+            "amazon.add_product_to_cart",
+            "amazon.clear_cart",
+            "amazon.download_order_receipt",
+            "amazon.login",
+            "amazon.place_order",
+            "amazon.search_products",
+            "amazon.show_addresses",
+            "amazon.show_cart"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "988af8e_3",
+          "scenario_id": "988af8e",
+          "tag": "retrieval_miss",
+          "unit_pass": "19/24",
+          "steps": 39,
+          "reason": "task_completed",
+          "miss_rate": 0.393,
+          "missed_tools": [
+            "amazon.add_product_to_cart",
+            "amazon.clear_cart",
+            "amazon.download_order_receipt",
+            "amazon.login",
+            "amazon.place_order",
+            "amazon.search_products",
+            "amazon.show_addresses",
+            "amazon.show_cart"
+          ],
+          "auth_err": 0,
+          "param_err": 1
+        },
+        {
+          "task_id": "998908e_1",
+          "scenario_id": "998908e",
+          "tag": "retrieval_miss",
+          "unit_pass": "4/5",
+          "steps": 13,
+          "reason": "task_completed",
+          "miss_rate": 0.231,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.download_attachment",
+            "gmail.login",
+            "gmail.show_inbox_threads",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "998908e_3",
+          "scenario_id": "998908e",
+          "tag": "retrieval_miss",
+          "unit_pass": "4/5",
+          "steps": 16,
+          "reason": "task_completed",
+          "miss_rate": 0.143,
+          "missed_tools": [
+            "amazon.login",
+            "file_system.login",
+            "gmail.download_attachment",
+            "gmail.login",
+            "gmail.show_inbox_threads",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "a1d3dfd_1",
+          "scenario_id": "a1d3dfd",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/11",
+          "steps": 21,
+          "reason": "task_completed",
+          "miss_rate": 0.127,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.login",
+            "phone.login",
+            "spotify.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "a3ba388_1",
+          "scenario_id": "a3ba388",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/9",
+          "steps": 7,
+          "reason": "task_completed",
+          "miss_rate": 0.364,
+          "missed_tools": [
+            "file_system.file_exists",
+            "file_system.login",
+            "file_system.show_file",
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "a53a8fd_3",
+          "scenario_id": "a53a8fd",
+          "tag": "retrieval_miss",
+          "unit_pass": "9/10",
+          "steps": 17,
+          "reason": "task_completed",
+          "miss_rate": 0.062,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.login",
+            "simple_note.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "a97e35d_2",
+          "scenario_id": "a97e35d",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "13/14",
+          "steps": 19,
+          "reason": "task_completed",
+          "miss_rate": 0.026,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "af84964_2",
+          "scenario_id": "af84964",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "9/11",
+          "steps": 15,
+          "reason": "task_completed",
+          "miss_rate": 0.015,
+          "missed_tools": [
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "af84964_3",
+          "scenario_id": "af84964",
+          "tag": "off_by_one_assertion",
+          "unit_pass": "10/11",
+          "steps": 15,
+          "reason": "task_completed",
+          "miss_rate": 0.009,
+          "missed_tools": [
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "b08d5ef_2",
+          "scenario_id": "b08d5ef",
+          "tag": "retrieval_miss",
+          "unit_pass": "5/6",
+          "steps": 25,
+          "reason": "task_completed",
+          "miss_rate": 0.15,
+          "missed_tools": [
+            "amazon.login",
+            "phone.login",
+            "phone.search_contacts",
+            "simple_note.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "b0934aa_1",
+          "scenario_id": "b0934aa",
+          "tag": "retrieval_miss",
+          "unit_pass": "3/11",
+          "steps": 39,
+          "reason": "task_completed",
+          "miss_rate": 0.133,
+          "missed_tools": [
+            "amazon.login",
+            "file_system.login",
+            "gmail.login",
+            "phone.login",
+            "simple_note.login"
+          ],
+          "auth_err": 0,
+          "param_err": 1
+        },
+        {
+          "task_id": "b0934aa_2",
+          "scenario_id": "b0934aa",
+          "tag": "retrieval_miss",
+          "unit_pass": "3/11",
+          "steps": 40,
+          "reason": "task_completed",
+          "miss_rate": 0.122,
+          "missed_tools": [
+            "amazon.login",
+            "file_system.login",
+            "gmail.login",
+            "phone.login",
+            "simple_note.login",
+            "todoist.login",
+            "todoist.show_tasks"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "b0934aa_3",
+          "scenario_id": "b0934aa",
+          "tag": "retrieval_miss",
+          "unit_pass": "3/11",
+          "steps": 39,
+          "reason": "task_completed",
+          "miss_rate": 0.036,
+          "missed_tools": [
+            "amazon.add_payment_card",
+            "amazon.login",
+            "file_system.login",
+            "gmail.login",
+            "phone.login",
+            "phone.show_account",
+            "simple_note.login",
+            "venmo.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "ba46d91_1",
+          "scenario_id": "ba46d91",
+          "tag": "retrieval_miss",
+          "unit_pass": "1/2",
+          "steps": 12,
+          "reason": "task_completed",
+          "miss_rate": 0.556,
+          "missed_tools": [
+            "amazon.login",
+            "file_system.login",
+            "gmail.login",
+            "simple_note.login",
+            "spotify.login",
+            "todoist.login",
+            "todoist.show_projects",
+            "todoist.show_tasks"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "cb4ee7a_1",
+          "scenario_id": "cb4ee7a",
+          "tag": "param_or_code_error",
+          "unit_pass": "3/7",
+          "steps": 40,
+          "reason": "task_completed",
+          "miss_rate": 0.019,
+          "missed_tools": [
+            "gmail.show_profile"
+          ],
+          "auth_err": 0,
+          "param_err": 11
+        },
+        {
+          "task_id": "cb4ee7a_2",
+          "scenario_id": "cb4ee7a",
+          "tag": "param_or_code_error",
+          "unit_pass": "1/7",
+          "steps": 39,
+          "reason": "task_completed",
+          "miss_rate": 0.039,
+          "missed_tools": [
+            "gmail.login",
+            "gmail.show_inbox_threads"
+          ],
+          "auth_err": 0,
+          "param_err": 15
+        },
+        {
+          "task_id": "cb4ee7a_3",
+          "scenario_id": "cb4ee7a",
+          "tag": "param_or_code_error",
+          "unit_pass": "1/7",
+          "steps": 39,
+          "reason": "task_completed",
+          "miss_rate": 0.0,
+          "missed_tools": [],
+          "auth_err": 0,
+          "param_err": 14
+        },
+        {
+          "task_id": "ce73d68_1",
+          "scenario_id": "ce73d68",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "9/11",
+          "steps": 17,
+          "reason": "task_completed",
+          "miss_rate": 0.01,
+          "missed_tools": [
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "ce73d68_2",
+          "scenario_id": "ce73d68",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "9/11",
+          "steps": 18,
+          "reason": "task_completed",
+          "miss_rate": 0.007,
+          "missed_tools": [
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "ce73d68_3",
+          "scenario_id": "ce73d68",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "9/11",
+          "steps": 16,
+          "reason": "task_completed",
+          "miss_rate": 0.043,
+          "missed_tools": [
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "d6d8cb6_2",
+          "scenario_id": "d6d8cb6",
+          "tag": "retrieval_miss",
+          "unit_pass": "10/11",
+          "steps": 20,
+          "reason": "task_completed",
+          "miss_rate": 0.2,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.search_products",
+            "file_system.login",
+            "gmail.download_attachment",
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "dc5c5c6_3",
+          "scenario_id": "dc5c5c6",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/11",
+          "steps": 38,
+          "reason": "task_completed",
+          "miss_rate": 0.064,
+          "missed_tools": [
+            "amazon.login",
+            "phone.login",
+            "simple_note.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "e0fe09c_1",
+          "scenario_id": "e0fe09c",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "7/9",
+          "steps": 12,
+          "reason": "task_completed",
+          "miss_rate": 0.025,
+          "missed_tools": [
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "e0fe09c_2",
+          "scenario_id": "e0fe09c",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "7/9",
+          "steps": 11,
+          "reason": "task_completed",
+          "miss_rate": 0.015,
+          "missed_tools": [
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "e0fe09c_3",
+          "scenario_id": "e0fe09c",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "7/9",
+          "steps": 14,
+          "reason": "task_completed",
+          "miss_rate": 0.033,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "f3a6713_1",
+          "scenario_id": "f3a6713",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "4/7",
+          "steps": 16,
+          "reason": "task_completed",
+          "miss_rate": 0.042,
+          "missed_tools": [
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "f3a6713_2",
+          "scenario_id": "f3a6713",
+          "tag": "logic_or_answer_format",
+          "unit_pass": "4/7",
+          "steps": 24,
+          "reason": "task_completed",
+          "miss_rate": 0.034,
+          "missed_tools": [
+            "gmail.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "f6936d4_2",
+          "scenario_id": "f6936d4",
+          "tag": "retrieval_miss",
+          "unit_pass": "6/7",
+          "steps": 11,
+          "reason": "task_completed",
+          "miss_rate": 0.25,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_addresses",
+            "amazon.show_payment_cards",
+            "amazon.show_prime_plans",
+            "amazon.show_prime_subscriptions"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "fb05fed_3",
+          "scenario_id": "fb05fed",
+          "tag": "retrieval_miss",
+          "unit_pass": "10/11",
+          "steps": 26,
+          "reason": "task_completed",
+          "miss_rate": 0.224,
+          "missed_tools": [
+            "amazon.login",
+            "amazon.show_orders",
+            "amazon.show_product",
+            "file_system.login",
+            "splitwise.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        },
+        {
+          "task_id": "fddb6b6_3",
+          "scenario_id": "fddb6b6",
+          "tag": "retrieval_miss",
+          "unit_pass": "8/9",
+          "steps": 18,
+          "reason": "task_completed",
+          "miss_rate": 0.318,
+          "missed_tools": [
+            "file_system.login",
+            "gmail.login",
+            "phone.login",
+            "simple_note.login"
+          ],
+          "auth_err": 0,
+          "param_err": 0
+        }
+      ]
+    }
+  ],
+  "comparison": null
+}

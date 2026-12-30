@@ -1,0 +1,434 @@
+{
+  "runs": [
+    {
+      "run_name": "dev57_qwen4_high_64k40_decoupled_dep_v2",
+      "run_dir": "trajectories/qwen4-35b-a3b/dev57_qwen4_high_64k40_decoupled_dep_v2",
+      "config": {
+        "model": "Qwen4-35B-A3B",
+        "thinking_mode": "high",
+        "max_steps": 40,
+        "retriever_mode": "decoupled_dep",
+        "anchor_type": "blend",
+        "hybrid_zs_k": 16,
+        "hybrid_zs_source": "card_raw_mix",
+        "hybrid_zs_app_cap": 8,
+        "hybrid_zs_skip_seen": true,
+        "top8_zs_reserve_k": 0
+      },
+      "n_episodes": 57,
+      "n_scenarios": 19,
+      "tgc_ok": 52,
+      "tgc": 0.9122807017543859,
+      "sgc_ok": 14,
+      "sgc": 0.7368421052631579,
+      "unit_pass_ok": 284,
+      "unit_pass_tot": 291,
+      "unit_pass": 0.9759450171821306,
+      "cur_cov": 0.153328611898017,
+      "reuse_vis": 0.7981586402266289,
+      "vis_cov": 0.9514872521246459,
+      "true_miss": 0.04851274787535411,
+      "biz_call_tot": 2824,
+      "seen_app_vis": 0.9538352272727273,
+      "seen_app_vis_counts": [
+        2686,
+        2816
+      ],
+      "unseen_app_vis": 0.125,
+      "unseen_app_vis_counts": [
+        1,
+        8
+      ],
+      "explore4_repeat": 0.10163776493256262,
+      "total_steps_logged": 519,
+      "zs_check_steps": 519,
+      "zs_in_top8_steps": 0,
+      "avg_steps": 9.105263157894736,
+      "avg_tokens": 63169.14035087719,
+      "avg_latency": 94.40078596491229,
+      "gt20_ok": 1,
+      "gt20_tot": 1,
+      "termination_reasons": {
+        "task_completed": 57
+      },
+      "error_by_type": {},
+      "app_vis": {
+        "amazon": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "gmail": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "todoist": {
+          "vis": 1,
+          "total": 3,
+          "rate": 0.3333333333333333,
+          "seen": false
+        },
+        "splitwise": {
+          "vis": 0,
+          "total": 5,
+          "rate": 0.0,
+          "seen": false
+        },
+        "spotify": {
+          "vis": 1399,
+          "total": 1433,
+          "rate": 0.9762735519888346,
+          "seen": true
+        },
+        "venmo": {
+          "vis": 403,
+          "total": 423,
+          "rate": 0.9527186761229315,
+          "seen": true
+        },
+        "api_docs": {
+          "vis": 2,
+          "total": 2,
+          "rate": 1.0,
+          "seen": true
+        },
+        "simple_note": {
+          "vis": 139,
+          "total": 146,
+          "rate": 0.952054794520548,
+          "seen": true
+        },
+        "file_system": {
+          "vis": 714,
+          "total": 732,
+          "rate": 0.9754098360655737,
+          "seen": true
+        },
+        "phone": {
+          "vis": 29,
+          "total": 80,
+          "rate": 0.3625,
+          "seen": true
+        }
+      },
+      "role_transitions": {
+        "Auth": {
+          "Auth": 0.3394,
+          "Search_List": 0.4037,
+          "Get_Detail": 0.1468,
+          "Mutate": 0.1101
+        },
+        "Search_List": {
+          "Auth": 0.0287,
+          "Search_List": 0.7816,
+          "Get_Detail": 0.1034,
+          "Mutate": 0.0862
+        },
+        "Get_Detail": {
+          "Auth": 0.0023,
+          "Search_List": 0.0154,
+          "Get_Detail": 0.8816,
+          "Mutate": 0.1007
+        },
+        "Mutate": {
+          "Auth": 0.002,
+          "Search_List": 0.0208,
+          "Get_Detail": 0.1288,
+          "Mutate": 0.8484
+        }
+      },
+      "failure_tag_counts": {},
+      "failure_cases": []
+    },
+    {
+      "run_name": "dev57_qwen4_high_64k40_pure_zs_blend_dedup",
+      "run_dir": "trajectories/qwen4-35b-a3b/dev57_qwen4_high_64k40_pure_zs_blend_dedup",
+      "config": {
+        "model": "Qwen4-35B-A3B",
+        "thinking_mode": "high",
+        "max_steps": 40,
+        "retriever_mode": "decoupled_dep",
+        "anchor_type": "blend",
+        "hybrid_zs_k": 0,
+        "hybrid_zs_source": "card_raw_mix",
+        "hybrid_zs_app_cap": 8,
+        "hybrid_zs_skip_seen": true,
+        "top8_zs_reserve_k": 0
+      },
+      "n_episodes": 57,
+      "n_scenarios": 19,
+      "tgc_ok": 53,
+      "tgc": 0.9298245614035088,
+      "sgc_ok": 16,
+      "sgc": 0.8421052631578947,
+      "unit_pass_ok": 284,
+      "unit_pass_tot": 291,
+      "unit_pass": 0.9759450171821306,
+      "cur_cov": 0.1879124696075026,
+      "reuse_vis": 0.7526919069121223,
+      "vis_cov": 0.9406043765196249,
+      "true_miss": 0.05939562348037513,
+      "biz_call_tot": 2879,
+      "seen_app_vis": 0.9424886720111537,
+      "seen_app_vis_counts": [
+        2704,
+        2869
+      ],
+      "unseen_app_vis": 0.4,
+      "unseen_app_vis_counts": [
+        4,
+        10
+      ],
+      "explore4_repeat": 0.04981203007518797,
+      "total_steps_logged": 532,
+      "zs_check_steps": 532,
+      "zs_in_top8_steps": 0,
+      "avg_steps": 9.333333333333334,
+      "avg_tokens": 66078.05263157895,
+      "avg_latency": 52.3773105263158,
+      "gt20_ok": 2,
+      "gt20_tot": 2,
+      "termination_reasons": {
+        "task_completed": 57
+      },
+      "error_by_type": {},
+      "app_vis": {
+        "amazon": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "gmail": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "todoist": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "splitwise": {
+          "vis": 4,
+          "total": 10,
+          "rate": 0.4,
+          "seen": false
+        },
+        "spotify": {
+          "vis": 1478,
+          "total": 1513,
+          "rate": 0.976867151354924,
+          "seen": true
+        },
+        "venmo": {
+          "vis": 403,
+          "total": 430,
+          "rate": 0.9372093023255814,
+          "seen": true
+        },
+        "api_docs": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": true
+        },
+        "simple_note": {
+          "vis": 106,
+          "total": 125,
+          "rate": 0.848,
+          "seen": true
+        },
+        "file_system": {
+          "vis": 685,
+          "total": 710,
+          "rate": 0.9647887323943662,
+          "seen": true
+        },
+        "phone": {
+          "vis": 32,
+          "total": 91,
+          "rate": 0.3516483516483517,
+          "seen": true
+        }
+      },
+      "role_transitions": {
+        "Auth": {
+          "Auth": 0.3158,
+          "Search_List": 0.4561,
+          "Get_Detail": 0.114,
+          "Mutate": 0.114
+        },
+        "Search_List": {
+          "Auth": 0.04,
+          "Search_List": 0.78,
+          "Get_Detail": 0.0971,
+          "Mutate": 0.0829
+        },
+        "Get_Detail": {
+          "Auth": 0.0039,
+          "Search_List": 0.0109,
+          "Get_Detail": 0.8821,
+          "Mutate": 0.103
+        },
+        "Mutate": {
+          "Auth": 0.0019,
+          "Search_List": 0.0186,
+          "Get_Detail": 0.1216,
+          "Mutate": 0.8579
+        }
+      },
+      "failure_tag_counts": {},
+      "failure_cases": []
+    },
+    {
+      "run_name": "dev57_qwen4_high_64k40_group6_zerohp",
+      "run_dir": "trajectories/qwen4-35b-a3b/dev57_qwen4_high_64k40_group6_zerohp",
+      "config": {
+        "model": "Qwen4-35B-A3B",
+        "thinking_mode": "high",
+        "max_steps": 40,
+        "retriever_mode": "unified_e2e",
+        "anchor_type": "blend",
+        "hybrid_zs_k": 16,
+        "hybrid_zs_source": "card_raw_mix",
+        "hybrid_zs_app_cap": 8,
+        "hybrid_zs_skip_seen": true,
+        "top8_zs_reserve_k": 0
+      },
+      "n_episodes": 57,
+      "n_scenarios": 19,
+      "tgc_ok": 54,
+      "tgc": 0.9473684210526315,
+      "sgc_ok": 17,
+      "sgc": 0.8947368421052632,
+      "unit_pass_ok": 285,
+      "unit_pass_tot": 291,
+      "unit_pass": 0.979381443298969,
+      "cur_cov": 0.6662428480610298,
+      "reuse_vis": 0.3165924984106802,
+      "vis_cov": 0.9828353464717101,
+      "true_miss": 0.017164653528289893,
+      "biz_call_tot": 3146,
+      "seen_app_vis": 0.9828353464717101,
+      "seen_app_vis_counts": [
+        3092,
+        3146
+      ],
+      "unseen_app_vis": null,
+      "unseen_app_vis_counts": [
+        0,
+        0
+      ],
+      "explore4_repeat": 0.020833333333333332,
+      "total_steps_logged": 528,
+      "zs_check_steps": 528,
+      "zs_in_top8_steps": 385,
+      "avg_steps": 9.263157894736842,
+      "avg_tokens": 58618.84210526316,
+      "avg_latency": 53.743271929824544,
+      "gt20_ok": 0,
+      "gt20_tot": 0,
+      "termination_reasons": {
+        "task_completed": 57
+      },
+      "error_by_type": {},
+      "app_vis": {
+        "amazon": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "gmail": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "todoist": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "splitwise": {
+          "vis": 0,
+          "total": 0,
+          "rate": null,
+          "seen": false
+        },
+        "spotify": {
+          "vis": 1719,
+          "total": 1733,
+          "rate": 0.9919215233698788,
+          "seen": true
+        },
+        "venmo": {
+          "vis": 500,
+          "total": 537,
+          "rate": 0.931098696461825,
+          "seen": true
+        },
+        "api_docs": {
+          "vis": 14,
+          "total": 14,
+          "rate": 1.0,
+          "seen": true
+        },
+        "simple_note": {
+          "vis": 106,
+          "total": 106,
+          "rate": 1.0,
+          "seen": true
+        },
+        "file_system": {
+          "vis": 666,
+          "total": 669,
+          "rate": 0.9955156950672646,
+          "seen": true
+        },
+        "phone": {
+          "vis": 87,
+          "total": 87,
+          "rate": 1.0,
+          "seen": true
+        }
+      },
+      "role_transitions": {
+        "Auth": {
+          "Auth": 0.3905,
+          "Search_List": 0.4095,
+          "Get_Detail": 0.0667,
+          "Mutate": 0.1333
+        },
+        "Search_List": {
+          "Auth": 0.0036,
+          "Search_List": 0.8807,
+          "Get_Detail": 0.0524,
+          "Mutate": 0.0633
+        },
+        "Get_Detail": {
+          "Auth": 0.0007,
+          "Search_List": 0.0088,
+          "Get_Detail": 0.8979,
+          "Mutate": 0.0925
+        },
+        "Mutate": {
+          "Auth": 0.0037,
+          "Search_List": 0.0178,
+          "Get_Detail": 0.1235,
+          "Mutate": 0.855
+        }
+      },
+      "failure_tag_counts": {},
+      "failure_cases": []
+    }
+  ],
+  "comparison": null
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+external/
+logs/
+trajectories/
+appworld_v2/data_store/1_canonical/
+appworld_v2/data_store/4_runs/
+*.pt
+*.pth
+*.npz
+*.gguf
+*.zip

@@ -1,0 +1,765 @@
+=== Wave 1: Pure-CPU 0-LLM-Cost Single-Variable Ablations ===
++ <VENV>/bin/python -u appworld_v2/scripts/train_decoupled_dep.py --traj-dirs trajectories/qwen4-35b-a3b/train270_qwen4_high_phase2_guided,trajectories/qwen4-35b-a3b/train180_extra_qwen4_high_phase2_guided --dev-dir trajectories/qwen4-35b-a3b/dev57_qwen4_high_phase2_guided --tn-dir trajectories/qwen4-35b-a3b/test_normal_qwen4_high_offline_3loss_e2e_zerohp_kl1 --tc-dir trajectories/qwen4-35b-a3b/tc102_qwen4_high_offline_3loss_e2e_zerohp_kl1,trajectories/qwen4-35b-a3b/tc102_qwen4_high_decoupled_dep_v1 --npz-path appworld_v2/data_store/3_caches/qwen3_emb_0.6b/embeddings_structured_io.npz --schema-path appworld_v2/data_store/3_caches/qwen3_emb_0.6b/api_io_schema.json --anchor-type blend --stage1-epochs 4 --stage2-epochs 3 --task-dropout 0.3 --hybrid-zs-k 16 --zs-source card_raw_mix --zs-app-cap 8 --zs-skip-seen --seed 42 --run-name decoupled_dep_v2_s42
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (420.5s) loss=3.1610 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.65
+[Stage1] Ep 2/4 (383.3s) loss=2.5470 | dev57: r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+[Stage1] Ep 3/4 (357.9s) loss=2.0054 | dev57: r8=0.6736 r32=0.8767 rep=0.0131 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.99
+[Stage1] Ep 4/4 (165.4s) loss=1.6292 | dev57: r8=0.6684 r32=0.8976 rep=0.0321 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.54/-2.39
+  [After Stage1 | dev57      ] r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+  [After Stage1 | test_normal] r8=0.5596 r32=0.7779 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.32/-1.28
+  [After Stage1 | tc         ] r8=0.3346 r32=0.6516 rep=0.0951 amz32=0.7997 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.33/-1.35
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (123.7s) loss=0.4732 | dev57: r8=0.6944 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.65/-1.65
+[Stage2] Ep 2/3 (124.3s) loss=0.3656 | dev57: r8=0.6684 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.87/-1.86
+[Stage2] Ep 3/3 (123.7s) loss=0.3010 | dev57: r8=0.7257 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.95/-1.86
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7257 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.95/-1.86
+  [After Stage2 | test_normal] r8=0.5671 r32=0.7779 rep=0.0021 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-1.98/-1.87
+  [After Stage2 | tc         ] r8=0.3630 r32=0.7430 rep=0.0797 amz32=0.7979 gml32=0.4074 phn32=0.8750 lgn32=0.5473 authΔ(u/l)=-2.01/-1.98
++ <VENV>/bin/python -u appworld_v2/scripts/train_decoupled_dep.py --traj-dirs trajectories/qwen4-35b-a3b/train270_qwen4_high_phase2_guided,trajectories/qwen4-35b-a3b/train180_extra_qwen4_high_phase2_guided --dev-dir trajectories/qwen4-35b-a3b/dev57_qwen4_high_phase2_guided --tn-dir trajectories/qwen4-35b-a3b/test_normal_qwen4_high_offline_3loss_e2e_zerohp_kl1 --tc-dir trajectories/qwen4-35b-a3b/tc102_qwen4_high_offline_3loss_e2e_zerohp_kl1,trajectories/qwen4-35b-a3b/tc102_qwen4_high_decoupled_dep_v1 --npz-path appworld_v2/data_store/3_caches/qwen3_emb_0.6b/embeddings_structured_io.npz --schema-path appworld_v2/data_store/3_caches/qwen3_emb_0.6b/api_io_schema.json --anchor-type blend --stage1-epochs 4 --stage2-epochs 3 --task-dropout 0.3 --hybrid-zs-k 16 --zs-source card_raw_mix --zs-app-cap 8 --zs-skip-seen --seed 101 --run-name decoupled_dep_v2_s101
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (466.9s) loss=3.1966 | dev57: r8=0.7066 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.62/-0.62
+[SKIP] decoupled_dep_v2_s101 already exists
+[RUN] decoupled_dep_v2_s202
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (13.2s) loss=3.1856 | dev57: r8=0.7691 r32=0.8924 rep=0.0166 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.60/-0.61
+[Stage1] Ep 2/4 (12.8s) loss=2.5177 | dev57: r8=0.6840 r32=0.8819 rep=0.0015 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.33/-1.33
+[Stage1] Ep 3/4 (12.8s) loss=1.9623 | dev57: r8=0.6545 r32=0.8715 rep=0.0126 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.97/-1.96
+[Stage1] Ep 4/4 (12.9s) loss=1.5590 | dev57: r8=0.6111 r32=0.8611 rep=0.0402 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.48/-2.45
+  [After Stage1 | dev57      ] r8=0.7691 r32=0.8924 rep=0.0166 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.60/-0.61
+  [After Stage1 | test_normal] r8=0.5681 r32=0.7131 rep=0.0077 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-0.60/-0.60
+  [After Stage1 | tc         ] r8=0.3543 r32=0.6331 rep=0.0458 amz32=0.8022 gml32=0.0000 phn32=0.6000 lgn32=0.5608 authΔ(u/l)=-0.60/-0.60
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (27.7s) loss=0.5546 | dev57: r8=0.6597 r32=0.8819 rep=0.0080 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.99/-1.00
+[Stage2] Ep 2/3 (28.0s) loss=0.4584 | dev57: r8=0.6233 r32=0.8819 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.29/-1.31
+[Stage2] Ep 3/3 (28.2s) loss=0.3796 | dev57: r8=0.6424 r32=0.8819 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.52/-1.54
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6424 r32=0.8819 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.52/-1.54
+  [After Stage2 | test_normal] r8=0.5329 r32=0.7441 rep=0.0022 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.52/-1.53
+  [After Stage2 | tc         ] r8=0.3247 r32=0.6751 rep=0.1000 amz32=0.7979 gml32=0.1358 phn32=0.5750 lgn32=0.5608 authΔ(u/l)=-1.54/-1.54
+[RUN] decoupled_dep_v2_s303
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (13.1s) loss=3.2199 | dev57: r8=0.7691 r32=0.8819 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.63/-0.63
+[Stage1] Ep 2/4 (12.9s) loss=2.5460 | dev57: r8=0.6649 r32=0.8819 rep=0.0085 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.35/-1.33
+[Stage1] Ep 3/4 (12.9s) loss=2.0515 | dev57: r8=0.7101 r32=0.9080 rep=0.0020 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.98/-1.86
+[Stage1] Ep 4/4 (12.8s) loss=1.6479 | dev57: r8=0.6944 r32=0.9132 rep=0.0377 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.55/-2.40
+  [After Stage1 | dev57      ] r8=0.7691 r32=0.8819 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.63/-0.63
+  [After Stage1 | test_normal] r8=0.5761 r32=0.7244 rep=0.0071 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-0.63/-0.62
+  [After Stage1 | tc         ] r8=0.3605 r32=0.6319 rep=0.0535 amz32=0.8005 gml32=0.0000 phn32=0.6000 lgn32=0.5608 authΔ(u/l)=-0.63/-0.63
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.3s) loss=0.5624 | dev57: r8=0.6389 r32=0.8715 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.00/-1.00
+[Stage2] Ep 2/3 (28.0s) loss=0.4733 | dev57: r8=0.7101 r32=0.8819 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.31/-1.32
+[Stage2] Ep 3/3 (28.3s) loss=0.4083 | dev57: r8=0.7153 r32=0.8819 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.50/-1.49
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7153 r32=0.8819 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.50/-1.49
+  [After Stage2 | test_normal] r8=0.5446 r32=0.7484 rep=0.0060 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.50/-1.47
+  [After Stage2 | tc         ] r8=0.3512 r32=0.6812 rep=0.0724 amz32=0.7997 gml32=0.1667 phn32=0.7000 lgn32=0.5608 authΔ(u/l)=-1.55/-1.53
+[RUN] decoupled_dep_v2_s404
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.7s) loss=3.2105 | dev57: r8=0.7274 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.65
+[Stage1] Ep 2/4 (12.6s) loss=2.5126 | dev57: r8=0.6944 r32=0.8819 rep=0.0050 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.37/-1.37
+[Stage1] Ep 3/4 (12.8s) loss=1.9842 | dev57: r8=0.6892 r32=0.9132 rep=0.0176 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.01/-1.97
+[Stage1] Ep 4/4 (12.6s) loss=1.5881 | dev57: r8=0.6736 r32=0.8559 rep=0.0382 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.55/-2.47
+  [After Stage1 | dev57      ] r8=0.7274 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.65
+  [After Stage1 | test_normal] r8=0.5408 r32=0.7216 rep=0.0080 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-0.64/-0.64
+  [After Stage1 | tc         ] r8=0.3531 r32=0.6294 rep=0.0364 amz32=0.8022 gml32=0.0000 phn32=0.6500 lgn32=0.5743 authΔ(u/l)=-0.64/-0.64
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (27.7s) loss=0.5659 | dev57: r8=0.6910 r32=0.8819 rep=0.0040 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.04/-1.05
+[Stage2] Ep 2/3 (28.0s) loss=0.4794 | dev57: r8=0.6944 r32=0.8819 rep=0.0035 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.33/-1.34
+[Stage2] Ep 3/3 (28.1s) loss=0.3937 | dev57: r8=0.6424 r32=0.8715 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.52/-1.52
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6424 r32=0.8715 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.52/-1.52
+  [After Stage2 | test_normal] r8=0.5493 r32=0.7371 rep=0.0037 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.52/-1.51
+  [After Stage2 | tc         ] r8=0.3377 r32=0.6670 rep=0.0853 amz32=0.8022 gml32=0.0432 phn32=0.6500 lgn32=0.5608 authΔ(u/l)=-1.54/-1.55
+[RUN] abl_anchor_raw
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.8872 rep=0.0136 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.3901 r32=0.6859 rep=0.0040 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.0909 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3247 r32=0.5451 rep=0.0171 amz32=0.7162 gml32=0.0000 phn32=0.2250 lgn32=0.0946 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.9s) loss=3.2047 | dev57: r8=0.6962 r32=0.8819 rep=0.0080 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.63/-0.64
+[Stage1] Ep 2/4 (13.3s) loss=2.5780 | dev57: r8=0.7691 r32=0.9132 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.31/-1.31
+[Stage1] Ep 3/4 (12.7s) loss=2.0281 | dev57: r8=0.6788 r32=0.8819 rep=0.0045 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.04/-2.05
+[Stage1] Ep 4/4 (12.8s) loss=1.6662 | dev57: r8=0.5955 r32=0.8819 rep=0.0341 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.61/-2.55
+  [After Stage1 | dev57      ] r8=0.7691 r32=0.9132 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.31/-1.31
+  [After Stage1 | test_normal] r8=0.5728 r32=0.7817 rep=0.0009 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.32/-1.26
+  [After Stage1 | tc         ] r8=0.3328 r32=0.6467 rep=0.0850 amz32=0.7979 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.33/-1.34
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (27.9s) loss=0.4797 | dev57: r8=0.6632 r32=0.8611 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.64/-1.64
+[Stage2] Ep 2/3 (28.2s) loss=0.3736 | dev57: r8=0.6267 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.83/-1.81
+[Stage2] Ep 3/3 (28.2s) loss=0.3021 | dev57: r8=0.7049 r32=0.8819 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.93/-1.87
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7049 r32=0.8819 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.93/-1.87
+  [After Stage2 | test_normal] r8=0.5521 r32=0.7624 rep=0.0033 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-1.96/-1.88
+  [After Stage2 | tc         ] r8=0.3556 r32=0.7115 rep=0.0825 amz32=0.7928 gml32=0.3704 phn32=0.7500 lgn32=0.5608 authΔ(u/l)=-2.00/-1.94
+[RUN] abl_anchor_card
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5868 r32=0.8611 rep=0.0156 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4404 r32=0.7174 rep=0.0086 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.2975 r32=0.6437 rep=0.0192 amz32=0.8579 gml32=0.0000 phn32=0.3750 lgn32=0.7027 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (13.0s) loss=3.1614 | dev57: r8=0.7118 r32=0.8819 rep=0.0161 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.66
+[Stage1] Ep 2/4 (13.0s) loss=2.5531 | dev57: r8=0.7205 r32=0.8507 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.33/-1.34
+[Stage1] Ep 3/4 (12.8s) loss=1.9953 | dev57: r8=0.6944 r32=0.8819 rep=0.0221 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.99
+[Stage1] Ep 4/4 (13.0s) loss=1.6001 | dev57: r8=0.6528 r32=0.8663 rep=0.0321 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.57/-2.42
+  [After Stage1 | dev57      ] r8=0.7205 r32=0.8507 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.33/-1.34
+  [After Stage1 | test_normal] r8=0.5709 r32=0.7657 rep=0.0061 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.35/-1.33
+  [After Stage1 | tc         ] r8=0.3006 r32=0.6541 rep=0.1000 amz32=0.7928 gml32=0.0000 phn32=0.8750 lgn32=0.5338 authΔ(u/l)=-1.36/-1.37
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.0s) loss=0.4762 | dev57: r8=0.6997 r32=0.8611 rep=0.0020 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.65/-1.63
+[Stage2] Ep 2/3 (27.9s) loss=0.3630 | dev57: r8=0.6736 r32=0.8507 rep=0.0020 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.91/-1.86
+[Stage2] Ep 3/3 (28.1s) loss=0.2977 | dev57: r8=0.6736 r32=0.8819 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.06/-1.95
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6736 r32=0.8819 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.06/-1.95
+  [After Stage2 | test_normal] r8=0.5761 r32=0.7808 rep=0.0021 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.11/-2.02
+  [After Stage2 | tc         ] r8=0.3660 r32=0.7393 rep=0.0703 amz32=0.7979 gml32=0.3704 phn32=0.8250 lgn32=0.5338 authΔ(u/l)=-2.15/-2.12
+[RUN] abl_backbone_mlp
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (8.6s) loss=3.1591 | dev57: r8=0.7170 r32=0.8819 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.64
+[Stage1] Ep 2/4 (8.6s) loss=2.5434 | dev57: r8=0.6944 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.36/-1.35
+[Stage1] Ep 3/4 (8.4s) loss=1.9508 | dev57: r8=0.7049 r32=0.8819 rep=0.0136 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.00/-1.97
+[Stage1] Ep 4/4 (8.4s) loss=1.6294 | dev57: r8=0.6233 r32=0.8403 rep=0.0201 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.50/-2.44
+  [After Stage1 | dev57      ] r8=0.7170 r32=0.8819 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.64
+  [After Stage1 | test_normal] r8=0.5742 r32=0.7216 rep=0.0079 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-0.64/-0.64
+  [After Stage1 | tc         ] r8=0.3457 r32=0.6263 rep=0.0308 amz32=0.8005 gml32=0.0000 phn32=0.5750 lgn32=0.5743 authΔ(u/l)=-0.64/-0.65
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (14.6s) loss=0.5748 | dev57: r8=0.6858 r32=0.8819 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.02/-1.03
+[Stage2] Ep 2/3 (14.8s) loss=0.4628 | dev57: r8=0.6580 r32=0.8611 rep=0.0010 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.35/-1.36
+[Stage2] Ep 3/3 (14.7s) loss=0.4073 | dev57: r8=0.6840 r32=0.8819 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.50/-1.50
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6840 r32=0.8819 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.50/-1.50
+  [After Stage2 | test_normal] r8=0.5685 r32=0.7554 rep=0.0030 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.50/-1.50
+  [After Stage2 | tc         ] r8=0.3185 r32=0.6658 rep=0.0794 amz32=0.7945 gml32=0.0309 phn32=0.7250 lgn32=0.5608 authΔ(u/l)=-1.52/-1.53
+[RUN] abl_backbone_transformer
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+<VENV>/lib/python3.11/site-packages/torch/nn/modules/transformer.py:533: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. We recommend specifying layout=torch.jagged when constructing a nested tensor, as this layout receives active development, has better operator coverage, and works with torch.compile. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+[Stage1] Ep 1/4 (10.9s) loss=3.1600 | dev57: r8=0.7170 r32=0.8819 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.63/-0.64
+[Stage1] Ep 2/4 (10.6s) loss=2.5573 | dev57: r8=0.7153 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.30
+[Stage1] Ep 3/4 (10.6s) loss=2.0161 | dev57: r8=0.6944 r32=0.8715 rep=0.0151 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.96/-1.93
+[Stage1] Ep 4/4 (10.9s) loss=1.7219 | dev57: r8=0.6528 r32=0.8819 rep=0.0246 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.40/-2.26
+  [After Stage1 | dev57      ] r8=0.7153 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.30
+  [After Stage1 | test_normal] r8=0.5610 r32=0.7695 rep=0.0028 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.31/-1.29
+  [After Stage1 | tc         ] r8=0.3401 r32=0.6516 rep=0.0937 amz32=0.7945 gml32=0.0000 phn32=0.7750 lgn32=0.5608 authΔ(u/l)=-1.32/-1.33
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (19.3s) loss=0.4801 | dev57: r8=0.6944 r32=0.8507 rep=0.0030 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.62/-1.61
+[Stage2] Ep 2/3 (19.5s) loss=0.3761 | dev57: r8=0.6944 r32=0.8819 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.85/-1.82
+[Stage2] Ep 3/3 (19.3s) loss=0.3112 | dev57: r8=0.6840 r32=0.8819 rep=0.0015 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.00/-1.91
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6840 r32=0.8819 rep=0.0015 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.00/-1.91
+  [After Stage2 | test_normal] r8=0.5624 r32=0.7610 rep=0.0042 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-2.00/-1.93
+  [After Stage2 | tc         ] r8=0.3568 r32=0.7121 rep=0.0759 amz32=0.7945 gml32=0.2531 phn32=0.7750 lgn32=0.5473 authΔ(u/l)=-2.04/-2.00
+[RUN] abl_no_ret_fields
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (13.0s) loss=3.1597 | dev57: r8=0.7170 r32=0.8819 rep=0.0176 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.8s) loss=2.5484 | dev57: r8=0.7170 r32=0.8767 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.28/-1.30
+[Stage1] Ep 3/4 (12.9s) loss=2.0198 | dev57: r8=0.6840 r32=0.8715 rep=0.0136 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.00/-1.98
+[Stage1] Ep 4/4 (12.7s) loss=1.6509 | dev57: r8=0.6424 r32=0.8663 rep=0.0286 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.56/-2.39
+  [After Stage1 | dev57      ] r8=0.7170 r32=0.8767 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.28/-1.30
+  [After Stage1 | test_normal] r8=0.5831 r32=0.7610 rep=0.0006 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.30/-1.23
+  [After Stage1 | tc         ] r8=0.3222 r32=0.6423 rep=0.0962 amz32=0.8022 gml32=0.0000 phn32=0.7750 lgn32=0.5338 authΔ(u/l)=-1.31/-1.32
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (27.9s) loss=0.4793 | dev57: r8=0.6736 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.65/-1.64
+[Stage2] Ep 2/3 (28.2s) loss=0.3769 | dev57: r8=0.6788 r32=0.8507 rep=0.0010 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.85/-1.83
+[Stage2] Ep 3/3 (28.0s) loss=0.3098 | dev57: r8=0.7257 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.00/-1.91
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7257 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.00/-1.91
+  [After Stage2 | test_normal] r8=0.5920 r32=0.7808 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.05/-1.95
+  [After Stage2 | tc         ] r8=0.3753 r32=0.7411 rep=0.0720 amz32=0.8005 gml32=0.4444 phn32=0.7750 lgn32=0.5473 authΔ(u/l)=-2.10/-2.09
+[RUN] abl_md5_ret_hash
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.8s) loss=3.1607 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.7s) loss=2.5503 | dev57: r8=0.7170 r32=0.8767 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.24/-1.27
+[Stage1] Ep 3/4 (12.7s) loss=2.0142 | dev57: r8=0.6632 r32=0.8819 rep=0.0166 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.04/-2.02
+[Stage1] Ep 4/4 (12.7s) loss=1.6123 | dev57: r8=0.6944 r32=0.8663 rep=0.0341 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.59/-2.49
+  [After Stage1 | dev57      ] r8=0.7170 r32=0.8767 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.24/-1.27
+  [After Stage1 | test_normal] r8=0.5817 r32=0.7638 rep=0.0010 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.26/-1.17
+  [After Stage1 | tc         ] r8=0.3204 r32=0.6393 rep=0.0923 amz32=0.7979 gml32=0.0000 phn32=0.7750 lgn32=0.5338 authΔ(u/l)=-1.28/-1.30
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.2s) loss=0.4823 | dev57: r8=0.7049 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.63/-1.61
+[Stage2] Ep 2/3 (28.2s) loss=0.3733 | dev57: r8=0.6840 r32=0.8507 rep=0.0015 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.85/-1.79
+[Stage2] Ep 3/3 (28.2s) loss=0.3040 | dev57: r8=0.7361 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.01/-1.91
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7361 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.01/-1.91
+  [After Stage2 | test_normal] r8=0.5925 r32=0.7808 rep=0.0034 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.03/-1.91
+  [After Stage2 | tc         ] r8=0.3827 r32=0.7319 rep=0.0748 amz32=0.7979 gml32=0.3333 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-2.06/-2.02
+[RUN] abl_no_api_in
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.8s) loss=3.1792 | dev57: r8=0.7691 r32=0.8924 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.59/-0.60
+[Stage1] Ep 2/4 (13.0s) loss=2.5958 | dev57: r8=0.7535 r32=0.8819 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.12/-1.14
+[Stage1] Ep 3/4 (12.9s) loss=2.0909 | dev57: r8=0.6840 r32=0.8819 rep=0.0176 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.88/-1.86
+[Stage1] Ep 4/4 (12.9s) loss=1.8006 | dev57: r8=0.6319 r32=0.8819 rep=0.0281 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.36/-2.27
+  [After Stage1 | dev57      ] r8=0.7691 r32=0.8924 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.59/-0.60
+  [After Stage1 | test_normal] r8=0.5624 r32=0.7343 rep=0.0086 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-0.59/-0.59
+  [After Stage1 | tc         ] r8=0.3272 r32=0.6263 rep=0.0210 amz32=0.7903 gml32=0.0000 phn32=0.6250 lgn32=0.5743 authΔ(u/l)=-0.59/-0.61
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.2s) loss=0.5838 | dev57: r8=0.6997 r32=0.8715 rep=0.0080 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.92/-0.95
+[Stage2] Ep 2/3 (28.4s) loss=0.4847 | dev57: r8=0.7569 r32=0.8924 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.22/-1.22
+[Stage2] Ep 3/3 (28.1s) loss=0.4145 | dev57: r8=0.7517 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.41/-1.41
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7517 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.41/-1.41
+  [After Stage2 | test_normal] r8=0.5545 r32=0.7596 rep=0.0025 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.38/-1.37
+  [After Stage2 | tc         ] r8=0.3457 r32=0.6738 rep=0.0420 amz32=0.7997 gml32=0.0556 phn32=0.6500 lgn32=0.5608 authΔ(u/l)=-1.43/-1.45
+[RUN] abl_no_t0_gate
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.7s) loss=3.1610 | dev57: r8=0.7378 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.7s) loss=2.5470 | dev57: r8=0.7465 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+[Stage1] Ep 3/4 (12.7s) loss=2.0054 | dev57: r8=0.6944 r32=0.8767 rep=0.0131 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.99
+[Stage1] Ep 4/4 (12.9s) loss=1.6292 | dev57: r8=0.6684 r32=0.8976 rep=0.0321 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.54/-2.39
+  [After Stage1 | dev57      ] r8=0.7465 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+  [After Stage1 | test_normal] r8=0.5737 r32=0.7737 rep=0.0009 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.0909 authΔ(u/l)=-1.32/-1.28
+  [After Stage1 | tc         ] r8=0.3383 r32=0.6368 rep=0.0951 amz32=0.7689 gml32=0.0000 phn32=0.8250 lgn32=0.4932 authΔ(u/l)=-1.34/-1.35
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (27.9s) loss=0.4732 | dev57: r8=0.7153 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.65/-1.65
+[Stage2] Ep 2/3 (28.3s) loss=0.3656 | dev57: r8=0.6892 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.87/-1.86
+[Stage2] Ep 3/3 (27.9s) loss=0.3010 | dev57: r8=0.7465 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.95/-1.86
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7465 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.95/-1.86
+  [After Stage2 | test_normal] r8=0.5728 r32=0.7737 rep=0.0016 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.0909 authΔ(u/l)=-1.98/-1.87
+  [After Stage2 | tc         ] r8=0.3667 r32=0.7189 rep=0.0797 amz32=0.7621 gml32=0.4074 phn32=0.8750 lgn32=0.4459 authΔ(u/l)=-2.01/-1.98
+[RUN] abl_trainable_api_proj
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (21.0s) loss=2.2090 | dev57: r8=0.7361 r32=0.8924 rep=0.0392 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.62/-0.61
+[Stage1] Ep 2/4 (21.0s) loss=1.4926 | dev57: r8=0.6267 r32=0.8819 rep=0.0663 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.33/-1.20
+[Stage1] Ep 3/4 (20.9s) loss=1.1429 | dev57: r8=0.6319 r32=0.8924 rep=0.1376 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.96/-1.81
+[Stage1] Ep 4/4 (21.1s) loss=0.9384 | dev57: r8=0.5642 r32=0.8924 rep=0.1426 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.56/-2.18
+  [After Stage1 | dev57      ] r8=0.7361 r32=0.8924 rep=0.0392 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.62/-0.61
+  [After Stage1 | test_normal] r8=0.5967 r32=0.8061 rep=0.0810 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.0455 authΔ(u/l)=-0.62/-0.61
+  [After Stage1 | tc         ] r8=0.3272 r32=0.6244 rep=0.2566 amz32=0.7561 gml32=0.0988 phn32=0.7750 lgn32=0.3919 authΔ(u/l)=-0.62/-0.61
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (36.8s) loss=0.2656 | dev57: r8=0.7674 r32=0.9028 rep=0.0201 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.60/-0.58
+[Stage2] Ep 2/3 (37.7s) loss=0.1575 | dev57: r8=0.7674 r32=0.8924 rep=0.0226 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.58/-0.55
+[Stage2] Ep 3/3 (36.9s) loss=0.1456 | dev57: r8=0.7309 r32=0.8924 rep=0.0161 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.55/-0.50
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7674 r32=0.9028 rep=0.0201 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.60/-0.58
+  [After Stage2 | test_normal] r8=0.5962 r32=0.7878 rep=0.0122 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.0455 authΔ(u/l)=-0.60/-0.58
+  [After Stage2 | tc         ] r8=0.3296 r32=0.6325 rep=0.2143 amz32=0.7638 gml32=0.0309 phn32=0.7000 lgn32=0.3649 authΔ(u/l)=-0.59/-0.59
+[RUN] abl_dep_wo_io
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (13.4s) loss=3.1618 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.65
+[Stage1] Ep 2/4 (13.1s) loss=2.5536 | dev57: r8=0.7431 r32=0.8663 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.28/-1.26
+[Stage1] Ep 3/4 (13.0s) loss=2.0008 | dev57: r8=0.6736 r32=0.8819 rep=0.0176 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.05/-2.02
+[Stage1] Ep 4/4 (13.3s) loss=1.6355 | dev57: r8=0.6319 r32=0.8872 rep=0.0211 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.57/-2.38
+  [After Stage1 | dev57      ] r8=0.7431 r32=0.8663 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.28/-1.26
+  [After Stage1 | test_normal] r8=0.5746 r32=0.7746 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.29/-1.20
+  [After Stage1 | tc         ] r8=0.3383 r32=0.6516 rep=0.0969 amz32=0.7997 gml32=0.0000 phn32=0.7750 lgn32=0.5473 authΔ(u/l)=-1.31/-1.31
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.0s) loss=0.4814 | dev57: r8=0.7049 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.65/-1.62
+[Stage2] Ep 2/3 (28.4s) loss=0.3706 | dev57: r8=0.6997 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.88/-1.82
+[Stage2] Ep 3/3 (28.6s) loss=0.3043 | dev57: r8=0.7361 r32=0.8924 rep=0.0010 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.04/-1.91
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7361 r32=0.8924 rep=0.0010 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.04/-1.91
+  [After Stage2 | test_normal] r8=0.6122 r32=0.7765 rep=0.0025 amz32=0.0000 gml32=0.0000 phn32=0.0938 lgn32=0.1818 authΔ(u/l)=-2.04/-1.90
+  [After Stage2 | tc         ] r8=0.3759 r32=0.7393 rep=0.0927 amz32=0.7979 gml32=0.4444 phn32=0.8250 lgn32=0.5338 authΔ(u/l)=-2.10/-2.06
+[RUN] abl_dep_wo_sticky
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (13.1s) loss=3.1616 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.8s) loss=2.5617 | dev57: r8=0.7934 r32=0.8976 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.31/-1.32
+[Stage1] Ep 3/4 (13.0s) loss=1.9913 | dev57: r8=0.6997 r32=0.8872 rep=0.0105 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.98
+[Stage1] Ep 4/4 (12.8s) loss=1.6363 | dev57: r8=0.6024 r32=0.8507 rep=0.0361 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.56/-2.47
+  [After Stage1 | dev57      ] r8=0.7934 r32=0.8976 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.31/-1.32
+  [After Stage1 | test_normal] r8=0.5671 r32=0.7765 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.32/-1.28
+  [After Stage1 | tc         ] r8=0.3327 r32=0.6479 rep=0.0920 amz32=0.7997 gml32=0.0000 phn32=0.7750 lgn32=0.5473 authΔ(u/l)=-1.33/-1.35
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.1s) loss=0.4835 | dev57: r8=0.6944 r32=0.8611 rep=0.0020 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.62/-1.60
+[Stage2] Ep 2/3 (28.2s) loss=0.3768 | dev57: r8=0.7049 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.84/-1.79
+[Stage2] Ep 3/3 (28.4s) loss=0.3025 | dev57: r8=0.7257 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.01/-1.91
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7257 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.01/-1.91
+  [After Stage2 | test_normal] r8=0.5911 r32=0.7695 rep=0.0019 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-2.02/-1.92
+  [After Stage2 | tc         ] r8=0.3599 r32=0.7319 rep=0.0790 amz32=0.7979 gml32=0.4074 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-2.07/-2.06
+[RUN] abl_dep_wo_err
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (13.0s) loss=3.1609 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (13.0s) loss=2.5470 | dev57: r8=0.7222 r32=0.8976 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+[Stage1] Ep 3/4 (12.9s) loss=2.0083 | dev57: r8=0.6736 r32=0.8767 rep=0.0065 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.99
+[Stage1] Ep 4/4 (12.8s) loss=1.6369 | dev57: r8=0.6580 r32=0.8976 rep=0.0291 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.56/-2.40
+  [After Stage1 | dev57      ] r8=0.7222 r32=0.8976 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+  [After Stage1 | test_normal] r8=0.5573 r32=0.7779 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.32/-1.28
+  [After Stage1 | tc         ] r8=0.3309 r32=0.6516 rep=0.0934 amz32=0.7997 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.34/-1.35
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.3s) loss=0.4753 | dev57: r8=0.7049 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.65/-1.65
+[Stage2] Ep 2/3 (28.4s) loss=0.3653 | dev57: r8=0.6840 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.88/-1.86
+[Stage2] Ep 3/3 (29.1s) loss=0.3002 | dev57: r8=0.7361 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.97/-1.87
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7361 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.97/-1.87
+  [After Stage2 | test_normal] r8=0.5643 r32=0.7779 rep=0.0021 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.00/-1.88
+  [After Stage2 | tc         ] r8=0.3630 r32=0.7430 rep=0.0780 amz32=0.7979 gml32=0.4074 phn32=0.8750 lgn32=0.5473 authΔ(u/l)=-2.02/-2.00
+[RUN] abl_dep_wo_role
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.9s) loss=3.1606 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.65
+[Stage1] Ep 2/4 (12.9s) loss=2.5489 | dev57: r8=0.7257 r32=0.8767 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.29/-1.28
+[Stage1] Ep 3/4 (13.0s) loss=1.9970 | dev57: r8=0.6736 r32=0.8715 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.00/-1.99
+[Stage1] Ep 4/4 (13.2s) loss=1.6540 | dev57: r8=0.6736 r32=0.8767 rep=0.0196 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.54/-2.41
+  [After Stage1 | dev57      ] r8=0.7257 r32=0.8767 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.29/-1.28
+  [After Stage1 | test_normal] r8=0.5723 r32=0.7822 rep=0.0018 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.30/-1.25
+  [After Stage1 | tc         ] r8=0.3346 r32=0.6553 rep=0.0927 amz32=0.7997 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.32/-1.32
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.1s) loss=0.4845 | dev57: r8=0.6944 r32=0.8507 rep=0.0030 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.61/-1.57
+[Stage2] Ep 2/3 (28.4s) loss=0.3739 | dev57: r8=0.6944 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.85/-1.76
+[Stage2] Ep 3/3 (28.3s) loss=0.2968 | dev57: r8=0.6944 r32=0.8924 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.03/-1.89
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6944 r32=0.8924 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.03/-1.89
+  [After Stage2 | test_normal] r8=0.5812 r32=0.7808 rep=0.0036 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.04/-1.92
+  [After Stage2 | tc         ] r8=0.3586 r32=0.7251 rep=0.0815 amz32=0.7979 gml32=0.3025 phn32=0.8750 lgn32=0.5473 authΔ(u/l)=-2.02/-1.95
+[RUN] abl_dep_wo_online
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.9s) loss=3.1629 | dev57: r8=0.7170 r32=0.8819 rep=0.0176 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.64
+[Stage1] Ep 2/4 (12.8s) loss=2.5612 | dev57: r8=0.7361 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.32/-1.31
+[Stage1] Ep 3/4 (13.2s) loss=2.0061 | dev57: r8=0.6944 r32=0.8715 rep=0.0141 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.03/-1.98
+[Stage1] Ep 4/4 (12.8s) loss=1.6726 | dev57: r8=0.6528 r32=0.8715 rep=0.0281 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.54/-2.39
+  [After Stage1 | dev57      ] r8=0.7361 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.32/-1.31
+  [After Stage1 | test_normal] r8=0.5676 r32=0.7793 rep=0.0009 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.33/-1.29
+  [After Stage1 | tc         ] r8=0.3401 r32=0.6442 rep=0.1045 amz32=0.7945 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.33/-1.34
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.0s) loss=0.4755 | dev57: r8=0.6944 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.64/-1.63
+[Stage2] Ep 2/3 (28.4s) loss=0.3776 | dev57: r8=0.6736 r32=0.8611 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.86/-1.82
+[Stage2] Ep 3/3 (28.2s) loss=0.3128 | dev57: r8=0.7361 r32=0.8924 rep=0.0020 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.01/-1.93
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7361 r32=0.8924 rep=0.0020 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.01/-1.93
+  [After Stage2 | test_normal] r8=0.6089 r32=0.7793 rep=0.0058 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.01/-1.93
+  [After Stage2 | tc         ] r8=0.3543 r32=0.7319 rep=0.1056 amz32=0.7979 gml32=0.3704 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-2.06/-2.02
+[RUN] abl_dep_wo_login
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.9s) loss=3.1612 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.66
+[Stage1] Ep 2/4 (12.7s) loss=2.5638 | dev57: r8=0.7378 r32=0.8767 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.25/-1.29
+[Stage1] Ep 3/4 (12.7s) loss=2.0408 | dev57: r8=0.6632 r32=0.8715 rep=0.0136 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.99/-1.97
+[Stage1] Ep 4/4 (12.9s) loss=1.6558 | dev57: r8=0.6632 r32=0.8819 rep=0.0336 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.53/-2.46
+  [After Stage1 | dev57      ] r8=0.7378 r32=0.8767 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.25/-1.29
+  [After Stage1 | test_normal] r8=0.5714 r32=0.7667 rep=0.0006 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.26/-1.22
+  [After Stage1 | tc         ] r8=0.3179 r32=0.6442 rep=0.0738 amz32=0.7997 gml32=0.0000 phn32=0.7750 lgn32=0.5473 authΔ(u/l)=-1.28/-1.32
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.0s) loss=0.4847 | dev57: r8=0.6944 r32=0.8611 rep=0.0020 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.57/-1.55
+[Stage2] Ep 2/3 (28.0s) loss=0.3711 | dev57: r8=0.6944 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.87/-1.83
+[Stage2] Ep 3/3 (28.1s) loss=0.2993 | dev57: r8=0.7465 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.95/-1.89
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7465 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.95/-1.89
+  [After Stage2 | test_normal] r8=0.5854 r32=0.7751 rep=0.0021 amz32=0.0000 gml32=0.0000 phn32=0.0625 lgn32=0.1818 authΔ(u/l)=-1.98/-1.90
+  [After Stage2 | tc         ] r8=0.3549 r32=0.7300 rep=0.0661 amz32=0.7979 gml32=0.3148 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-2.00/-2.01
+[RUN] abl_dep_wo_all
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.7s) loss=3.1598 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.9s) loss=2.5836 | dev57: r8=0.7431 r32=0.8715 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.22/-1.29
+[Stage1] Ep 3/4 (12.7s) loss=2.0923 | dev57: r8=0.6632 r32=0.8715 rep=0.0136 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.00/-2.00
+[Stage1] Ep 4/4 (12.8s) loss=1.7897 | dev57: r8=0.5590 r32=0.8507 rep=0.0402 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.50/-2.49
+  [After Stage1 | dev57      ] r8=0.7431 r32=0.8715 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.22/-1.29
+  [After Stage1 | test_normal] r8=0.5502 r32=0.7765 rep=0.0006 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.24/-1.24
+  [After Stage1 | tc         ] r8=0.3123 r32=0.6442 rep=0.0636 amz32=0.7945 gml32=0.0000 phn32=0.7750 lgn32=0.5608 authΔ(u/l)=-1.24/-1.33
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.2s) loss=0.4929 | dev57: r8=0.6944 r32=0.8715 rep=0.0020 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.58/-1.57
+[Stage2] Ep 2/3 (28.2s) loss=0.3920 | dev57: r8=0.6944 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.82/-1.75
+[Stage2] Ep 3/3 (28.3s) loss=0.3314 | dev57: r8=0.6840 r32=0.8819 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.99/-1.93
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6840 r32=0.8819 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.99/-1.93
+  [After Stage2 | test_normal] r8=0.5850 r32=0.7638 rep=0.0067 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.98/-1.92
+  [After Stage2 | tc         ] r8=0.3383 r32=0.7010 rep=0.0990 amz32=0.7928 gml32=0.2654 phn32=0.7000 lgn32=0.5338 authΔ(u/l)=-1.99/-2.04
+[RUN] abl_no_domain_mask
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: ALL-451 (NO domain mask) InfoNCE + 30% Task-Dropout (steps=1118) ===
+[Stage1] Ep 1/4 (16.8s) loss=3.4939 | dev57: r8=0.7691 r32=0.8924 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.63
+[Stage1] Ep 2/4 (16.7s) loss=2.7643 | dev57: r8=0.6684 r32=0.8819 rep=0.0045 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.37/-1.37
+[Stage1] Ep 3/4 (16.9s) loss=2.2338 | dev57: r8=0.6840 r32=0.8819 rep=0.0161 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.08/-2.06
+[Stage1] Ep 4/4 (16.5s) loss=1.7315 | dev57: r8=0.6059 r32=0.9132 rep=0.0427 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.75/-2.66
+  [After Stage1 | dev57      ] r8=0.7691 r32=0.8924 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.63
+  [After Stage1 | test_normal] r8=0.5254 r32=0.7146 rep=0.0080 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-0.64/-0.63
+  [After Stage1 | tc         ] r8=0.3210 r32=0.6207 rep=0.0182 amz32=0.7851 gml32=0.0000 phn32=0.6500 lgn32=0.5743 authΔ(u/l)=-0.64/-0.64
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.0s) loss=0.5440 | dev57: r8=0.6649 r32=0.8819 rep=0.0020 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.02/-1.02
+[Stage2] Ep 2/3 (28.3s) loss=0.4389 | dev57: r8=0.6267 r32=0.8715 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.34/-1.34
+[Stage2] Ep 3/3 (28.1s) loss=0.3699 | dev57: r8=0.6580 r32=0.8819 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.60/-1.58
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6580 r32=0.8819 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.60/-1.58
+  [After Stage2 | test_normal] r8=0.5052 r32=0.7343 rep=0.0048 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.59/-1.58
+  [After Stage2 | tc         ] r8=0.3488 r32=0.6893 rep=0.0161 amz32=0.7903 gml32=0.2963 phn32=0.5250 lgn32=0.5608 authΔ(u/l)=-1.60/-1.62
+[RUN] abl_taskdrop_0.0
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 0% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.6s) loss=2.6368 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.61/-0.63
+[Stage1] Ep 2/4 (13.2s) loss=2.0220 | dev57: r8=0.7309 r32=0.8819 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.15/-1.30
+[Stage1] Ep 3/4 (12.6s) loss=1.6495 | dev57: r8=0.7153 r32=0.9080 rep=0.0095 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.92/-1.98
+[Stage1] Ep 4/4 (12.7s) loss=1.3627 | dev57: r8=0.5434 r32=0.8611 rep=0.0126 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.15/-2.33
+  [After Stage1 | dev57      ] r8=0.7309 r32=0.8819 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.15/-1.30
+  [After Stage1 | test_normal] r8=0.5718 r32=0.7667 rep=0.0006 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.17/-1.23
+  [After Stage1 | tc         ] r8=0.3384 r32=0.6535 rep=0.1010 amz32=0.8022 gml32=0.0000 phn32=0.7750 lgn32=0.5473 authΔ(u/l)=-1.17/-1.31
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (27.8s) loss=0.4740 | dev57: r8=0.7153 r32=0.8611 rep=0.0030 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.61/-1.66
+[Stage2] Ep 2/3 (27.9s) loss=0.3637 | dev57: r8=0.7257 r32=0.8819 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.82/-1.87
+[Stage2] Ep 3/3 (28.1s) loss=0.2987 | dev57: r8=0.7153 r32=0.8819 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.80/-1.91
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7153 r32=0.8819 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.80/-1.91
+  [After Stage2 | test_normal] r8=0.5854 r32=0.7624 rep=0.0015 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-1.84/-1.92
+  [After Stage2 | tc         ] r8=0.3210 r32=0.7115 rep=0.0888 amz32=0.7954 gml32=0.1852 phn32=0.8750 lgn32=0.5203 authΔ(u/l)=-1.94/-2.06
+[RUN] abl_taskdrop_0.15
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 15% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.7s) loss=2.9275 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.63/-0.65
+[Stage1] Ep 2/4 (12.9s) loss=2.2866 | dev57: r8=0.7674 r32=0.8767 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.26/-1.29
+[Stage1] Ep 3/4 (12.8s) loss=1.9108 | dev57: r8=0.6944 r32=0.8819 rep=0.0126 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.96/-1.93
+[Stage1] Ep 4/4 (13.0s) loss=1.5108 | dev57: r8=0.6545 r32=0.8976 rep=0.0346 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.53/-2.47
+  [After Stage1 | dev57      ] r8=0.7674 r32=0.8767 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.26/-1.29
+  [After Stage1 | test_normal] r8=0.5812 r32=0.7892 rep=0.0007 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.26/-1.26
+  [After Stage1 | tc         ] r8=0.3302 r32=0.6460 rep=0.0832 amz32=0.7997 gml32=0.0000 phn32=0.7750 lgn32=0.5473 authΔ(u/l)=-1.27/-1.31
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (27.9s) loss=0.4869 | dev57: r8=0.7049 r32=0.8611 rep=0.0015 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.58/-1.57
+[Stage2] Ep 2/3 (28.1s) loss=0.3792 | dev57: r8=0.7465 r32=0.8507 rep=0.0015 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.83/-1.80
+[Stage2] Ep 3/3 (28.4s) loss=0.3076 | dev57: r8=0.7361 r32=0.8924 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.92/-1.86
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7361 r32=0.8924 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.92/-1.86
+  [After Stage2 | test_normal] r8=0.6080 r32=0.7793 rep=0.0039 amz32=0.0000 gml32=0.0000 phn32=0.0938 lgn32=0.1818 authΔ(u/l)=-1.92/-1.86
+  [After Stage2 | tc         ] r8=0.3494 r32=0.7251 rep=0.1059 amz32=0.7979 gml32=0.2654 phn32=0.8750 lgn32=0.5338 authΔ(u/l)=-2.02/-2.01
+[RUN] abl_taskdrop_0.50
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 50% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.8s) loss=3.5770 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.64
+[Stage1] Ep 2/4 (13.0s) loss=2.8013 | dev57: r8=0.6962 r32=0.8715 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.32/-1.32
+[Stage1] Ep 3/4 (13.1s) loss=2.1714 | dev57: r8=0.6788 r32=0.8924 rep=0.0151 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.04/-2.02
+[Stage1] Ep 4/4 (12.9s) loss=1.7436 | dev57: r8=0.6736 r32=0.8819 rep=0.0351 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.65/-2.59
+  [After Stage1 | dev57      ] r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.64/-0.64
+  [After Stage1 | test_normal] r8=0.5648 r32=0.7258 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-0.64/-0.64
+  [After Stage1 | tc         ] r8=0.3235 r32=0.6226 rep=0.0269 amz32=0.7954 gml32=0.0000 phn32=0.5750 lgn32=0.5743 authΔ(u/l)=-0.64/-0.64
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (27.9s) loss=0.5842 | dev57: r8=0.7118 r32=0.8715 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.98/-1.00
+[Stage2] Ep 2/3 (27.9s) loss=0.4586 | dev57: r8=0.6788 r32=0.8611 rep=0.0010 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.33/-1.34
+[Stage2] Ep 3/3 (28.2s) loss=0.3865 | dev57: r8=0.6684 r32=0.8715 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.53/-1.54
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7118 r32=0.8715 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.98/-1.00
+  [After Stage2 | test_normal] r8=0.5516 r32=0.7315 rep=0.0031 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-0.98/-0.99
+  [After Stage2 | tc         ] r8=0.3469 r32=0.6368 rep=0.0538 amz32=0.8022 gml32=0.0000 phn32=0.6000 lgn32=0.5608 authΔ(u/l)=-0.98/-0.99
+[RUN] abl_s2_reward_no_novelty
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (13.0s) loss=3.1610 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.7s) loss=2.5470 | dev57: r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+[Stage1] Ep 3/4 (13.0s) loss=2.0054 | dev57: r8=0.6736 r32=0.8767 rep=0.0131 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.99
+[Stage1] Ep 4/4 (12.7s) loss=1.6292 | dev57: r8=0.6684 r32=0.8976 rep=0.0321 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.53/-2.39
+  [After Stage1 | dev57      ] r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+  [After Stage1 | test_normal] r8=0.5596 r32=0.7779 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.32/-1.28
+  [After Stage1 | tc         ] r8=0.3346 r32=0.6516 rep=0.0951 amz32=0.7997 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.34/-1.35
+
+=== Stage 2: Offline RL (3 epochs, reward=no_novelty, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.2s) loss=0.6830 | dev57: r8=0.6736 r32=0.8507 rep=0.0030 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.72/-1.73
+[Stage2] Ep 2/3 (27.9s) loss=0.5783 | dev57: r8=0.6059 r32=0.8507 rep=0.0045 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.00/-1.97
+[Stage2] Ep 3/3 (28.3s) loss=0.5027 | dev57: r8=0.6632 r32=0.8507 rep=0.0131 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.14/-2.09
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6632 r32=0.8507 rep=0.0131 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.14/-2.09
+  [After Stage2 | test_normal] r8=0.5596 r32=0.7610 rep=0.0074 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.17/-2.12
+  [After Stage2 | tc         ] r8=0.3747 r32=0.7183 rep=0.0846 amz32=0.7920 gml32=0.4444 phn32=0.7000 lgn32=0.5338 authΔ(u/l)=-2.22/-2.20
+[RUN] abl_s2_reward_v2_legacy
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.9s) loss=3.1610 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.8s) loss=2.5470 | dev57: r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+[Stage1] Ep 3/4 (12.9s) loss=2.0054 | dev57: r8=0.6736 r32=0.8767 rep=0.0131 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.99
+[Stage1] Ep 4/4 (12.9s) loss=1.6292 | dev57: r8=0.6684 r32=0.8976 rep=0.0321 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.54/-2.39
+  [After Stage1 | dev57      ] r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+  [After Stage1 | test_normal] r8=0.5596 r32=0.7779 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.32/-1.28
+  [After Stage1 | tc         ] r8=0.3346 r32=0.6516 rep=0.0951 amz32=0.7997 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.34/-1.35
+
+=== Stage 2: Offline RL (3 epochs, reward=v2_legacy, adv=task, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.5s) loss=0.5349 | dev57: r8=0.6632 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.72/-1.73
+[Stage2] Ep 2/3 (28.3s) loss=0.4249 | dev57: r8=0.6111 r32=0.8611 rep=0.0050 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.00/-1.98
+[Stage2] Ep 3/3 (29.1s) loss=0.3607 | dev57: r8=0.7153 r32=0.9028 rep=0.0045 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.11/-2.06
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7153 r32=0.9028 rep=0.0045 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.11/-2.06
+  [After Stage2 | test_normal] r8=0.5939 r32=0.7779 rep=0.0080 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.15/-2.08
+  [After Stage2 | tc         ] r8=0.3623 r32=0.7257 rep=0.0636 amz32=0.7920 gml32=0.4444 phn32=0.8000 lgn32=0.5338 authΔ(u/l)=-2.19/-2.18
+[RUN] abl_s2_adv_global
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.8s) loss=3.1610 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.9s) loss=2.5470 | dev57: r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+[Stage1] Ep 3/4 (12.7s) loss=2.0054 | dev57: r8=0.6736 r32=0.8767 rep=0.0131 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.99
+[Stage1] Ep 4/4 (12.8s) loss=1.6292 | dev57: r8=0.6684 r32=0.8976 rep=0.0321 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.54/-2.39
+  [After Stage1 | dev57      ] r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+  [After Stage1 | test_normal] r8=0.5596 r32=0.7779 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.32/-1.28
+  [After Stage1 | tc         ] r8=0.3346 r32=0.6516 rep=0.0951 amz32=0.7997 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.34/-1.35
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=global, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.3s) loss=0.4919 | dev57: r8=0.6944 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.64/-1.63
+[Stage2] Ep 2/3 (27.9s) loss=0.3850 | dev57: r8=0.6944 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.87/-1.84
+[Stage2] Ep 3/3 (27.9s) loss=0.3215 | dev57: r8=0.7465 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.97/-1.88
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7465 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.97/-1.88
+  [After Stage2 | test_normal] r8=0.5770 r32=0.7779 rep=0.0034 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.01/-1.92
+  [After Stage2 | tc         ] r8=0.3728 r32=0.7411 rep=0.0622 amz32=0.7979 gml32=0.4444 phn32=0.8750 lgn32=0.5473 authΔ(u/l)=-2.05/-2.04
+[RUN] abl_s2_adv_step
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (13.0s) loss=3.1610 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.9s) loss=2.5470 | dev57: r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+[Stage1] Ep 3/4 (12.8s) loss=2.0054 | dev57: r8=0.6736 r32=0.8767 rep=0.0131 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.99
+[Stage1] Ep 4/4 (13.0s) loss=1.6292 | dev57: r8=0.6684 r32=0.8976 rep=0.0321 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.54/-2.39
+  [After Stage1 | dev57      ] r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+  [After Stage1 | test_normal] r8=0.5596 r32=0.7779 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.32/-1.28
+  [After Stage1 | tc         ] r8=0.3346 r32=0.6516 rep=0.0951 amz32=0.7997 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.34/-1.35
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=step, kl=0.2, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.2s) loss=0.5245 | dev57: r8=0.6840 r32=0.8507 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.67/-1.67
+[Stage2] Ep 2/3 (28.5s) loss=0.4124 | dev57: r8=0.6111 r32=0.8507 rep=0.0030 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.93/-1.92
+[Stage2] Ep 3/3 (28.5s) loss=0.3403 | dev57: r8=0.6944 r32=0.8924 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.05/-2.00
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6944 r32=0.8924 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.05/-2.00
+  [After Stage2 | test_normal] r8=0.5615 r32=0.7681 rep=0.0040 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.09/-2.04
+  [After Stage2 | tc         ] r8=0.3728 r32=0.7281 rep=0.0766 amz32=0.7979 gml32=0.4074 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-2.12/-2.09
+[RUN] abl_s2_no_kl
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.9s) loss=3.1610 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.5s) loss=2.5470 | dev57: r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+[Stage1] Ep 3/4 (12.8s) loss=2.0054 | dev57: r8=0.6736 r32=0.8767 rep=0.0131 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.99
+[Stage1] Ep 4/4 (12.7s) loss=1.6292 | dev57: r8=0.6684 r32=0.8976 rep=0.0321 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.54/-2.39
+  [After Stage1 | dev57      ] r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+  [After Stage1 | test_normal] r8=0.5596 r32=0.7779 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.32/-1.28
+  [After Stage1 | tc         ] r8=0.3346 r32=0.6516 rep=0.0951 amz32=0.7997 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.34/-1.35
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.0, aux=0.5, no_clip=False) ===
+[Stage2] Ep 1/3 (28.0s) loss=0.4482 | dev57: r8=0.6892 r32=0.8715 rep=0.0025 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.69/-1.70
+[Stage2] Ep 2/3 (28.0s) loss=0.3314 | dev57: r8=0.6059 r32=0.8507 rep=0.0015 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.93/-1.93
+[Stage2] Ep 3/3 (28.2s) loss=0.2551 | dev57: r8=0.6684 r32=0.8715 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.10/-2.08
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.6684 r32=0.8715 rep=0.0005 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.10/-2.08
+  [After Stage2 | test_normal] r8=0.5582 r32=0.7596 rep=0.0040 amz32=0.0000 gml32=0.0000 phn32=0.1562 lgn32=0.1818 authΔ(u/l)=-2.15/-2.12
+  [After Stage2 | tc         ] r8=0.3667 r32=0.7405 rep=0.0612 amz32=0.7997 gml32=0.4444 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-2.20/-2.18
+[RUN] abl_s2_no_aux
+[DecoupledDep] Loading train/eval trajectories ...
+[DecoupledDep] Loaded steps: train=4007, dev57=498, test_normal=1679, tc=715
+  [Baseline PureZeroShot | dev57      ] r8=0.5660 r32=0.9028 rep=0.0171 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | test_normal] r8=0.4338 r32=0.7113 rep=0.0082 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.2273 authΔ(u/l)=+0.00/+0.00
+  [Baseline PureZeroShot | tc         ] r8=0.3228 r32=0.6344 rep=0.0171 amz32=0.8374 gml32=0.0000 phn32=0.3250 lgn32=0.4932 authΔ(u/l)=+0.00/+0.00
+
+=== Stage 1: Domain-Masked (222 seen-app APIs) InfoNCE + 30% Task-Dropout (steps=1093) ===
+[Stage1] Ep 1/4 (12.7s) loss=3.1610 | dev57: r8=0.7170 r32=0.8819 rep=0.0181 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-0.65/-0.65
+[Stage1] Ep 2/4 (12.7s) loss=2.5470 | dev57: r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+[Stage1] Ep 3/4 (13.0s) loss=2.0054 | dev57: r8=0.6736 r32=0.8767 rep=0.0131 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.02/-1.99
+[Stage1] Ep 4/4 (12.7s) loss=1.6292 | dev57: r8=0.6684 r32=0.8976 rep=0.0321 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-2.54/-2.39
+  [After Stage1 | dev57      ] r8=0.7257 r32=0.9028 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.30/-1.32
+  [After Stage1 | test_normal] r8=0.5596 r32=0.7779 rep=0.0013 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.32/-1.28
+  [After Stage1 | tc         ] r8=0.3346 r32=0.6516 rep=0.0951 amz32=0.7997 gml32=0.0000 phn32=0.8250 lgn32=0.5473 authΔ(u/l)=-1.34/-1.35
+
+=== Stage 2: Offline RL (3 epochs, reward=marginal_zero_hp, adv=task, kl=0.2, aux=0.0, no_clip=False) ===
+[Stage2] Ep 1/3 (28.0s) loss=-0.1580 | dev57: r8=0.7257 r32=0.8715 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.18/-1.13
+[Stage2] Ep 2/3 (28.0s) loss=-0.1760 | dev57: r8=0.7674 r32=0.8819 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.29/-1.26
+[Stage2] Ep 3/3 (28.4s) loss=-0.1919 | dev57: r8=0.7778 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.25/-1.26
+
+=== Final Offline Comparison ===
+  [After Stage2 | dev57      ] r8=0.7778 r32=0.8924 rep=0.0000 amz32=-1.0000 gml32=-1.0000 phn32=1.0000 lgn32=-1.0000 authΔ(u/l)=-1.25/-1.26
+  [After Stage2 | test_normal] r8=0.5761 r32=0.7653 rep=0.0009 amz32=0.0000 gml32=0.0000 phn32=0.0312 lgn32=0.1818 authΔ(u/l)=-1.30/-1.23
+  [After Stage2 | tc         ] r8=0.3568 r32=0.6609 rep=0.0612 amz32=0.8022 gml32=0.0000 phn32=0.8250 lgn32=0.5608 authΔ(u/l)=-1.30/-1.23
+[SKIP] abl_s2_no_clip already exists
+=== WAVE1 RESUME ALL DONE ===
